@@ -1,0 +1,308 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Search — dotV Mails</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="570ac651acf06d82===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#D2BBFF',
+        'on-primary': '#3F008E',
+        'primary-container': '#7C3AED',
+        'on-primary-container': '#EDE0FF',
+        'secondary': '#C4A7FF',
+        'on-secondary': '#3B1E6F',
+        'secondary-container': '#523787',
+        'on-secondary-container': '#EADDFF',
+        'tertiary': '#FFB784',
+        'on-tertiary': '#4F2500',
+        'tertiary-container': '#A15100',
+        'on-tertiary-container': '#FFE0CD',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'error-container': '#93000A',
+        'on-error-container': '#FFDAD6',
+        'success': '#6EE7B7',
+        'on-success': '#064E3B',
+        'success-container': '#065F46',
+        'on-success-container': '#D1FAE5',
+        'warning': '#FCD34D',
+        'on-warning': '#451A03',
+        'background': '#15121B',
+        'on-background': '#E8DFEE',
+        'surface': '#15121B',
+        'surface-dim': '#100D16',
+        'surface-bright': '#3C3742',
+        'surface-container-lowest': '#100D16',
+        'surface-container-low': '#1D1A24',
+        'surface-container': '#221E28',
+        'surface-container-high': '#2C2833',
+        'surface-container-highest': '#37333E',
+        'on-surface': '#E8DFEE',
+        'surface-variant': '#4A4455',
+        'on-surface-variant': '#CCC3D8',
+        'outline': '#958DA1',
+        'outline-variant': '#4A4455',
+        'inverse-surface': '#E8DFEE',
+        'inverse-on-surface': '#332F39',
+        'inverse-primary': '#732EE4',
+        'shadow': '#000000',
+        'scrim': '#000000',
+        'acct-violet': '#A78BFA',
+        'acct-teal': '#5EEAD4',
+        'acct-amber': '#FCD34D',
+        'acct-rose': '#FDA4AF',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Jost"', 'sans-serif'],
+        'headline': ['"Jost"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['16px', { lineHeight: '22px', letterSpacing: '1.5px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'login-fade': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'login-fade': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'login-fade': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;family=Jost:wght@600;700&amp;family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .nav-tooltip { opacity: 0; pointer-events: none; transition: opacity 100ms ease-out; }
+    .nav-item:hover .nav-tooltip, .nav-item:focus-visible .nav-tooltip { opacity: 1; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-screen w-full flex bg-surface">
+    <!-- Narrow Icon-Only Navigation Sidebar -->
+    <aside aria-label="Primary navigation" class="min-h-screen w-16 shrink-0 bg-surface-container-lowest border-r border-outline-variant flex flex-col items-center justify-between py-gutter-lg z-20">
+      <div class="flex flex-col items-center gap-gutter-xl">
+        <a href="../login/Login.html" aria-label="dotV Mails" class="w-10 h-10 rounded-md bg-surface-container flex items-center justify-center border border-outline-variant hover:border-primary transition-colors duration-state-change">
+          <svg width="26" height="18" viewBox="0 0 64 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M4 6H14C20.6274 6 25 10.3726 25 20C25 29.6274 20.6274 34 14 34H4V6Z" stroke="#E8DFEE" stroke-width="3.6" stroke-linejoin="round"></path>
+            <path d="M24 16L31.5 34L39 16" stroke="#D2BBFF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="M40 34V6L50 22L60 6V34" stroke="#E8DFEE" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </a>
+
+        <nav class="flex flex-col items-center gap-gutter-sm">
+          <a href="../inbox/Inbox.html" aria-label="Inbox" class="nav-item relative w-11 h-11 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">inbox</span>
+            <span class="nav-tooltip absolute left-14 px-gutter-sm py-gutter-xs rounded bg-surface-container-highest text-on-surface font-body text-label-md whitespace-nowrap border border-outline-variant shadow-md">Inbox</span>
+          </a>
+          <a href="../starred/Starred.html" aria-label="Starred" class="nav-item relative w-11 h-11 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">star</span>
+            <span class="nav-tooltip absolute left-14 px-gutter-sm py-gutter-xs rounded bg-surface-container-highest text-on-surface font-body text-label-md whitespace-nowrap border border-outline-variant shadow-md">Starred</span>
+          </a>
+          <a href="../search/Search.html" aria-current="page" aria-label="Search" class="nav-item relative w-11 h-11 rounded bg-secondary-container text-on-secondary-container flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">search</span>
+            <span class="nav-tooltip absolute left-14 px-gutter-sm py-gutter-xs rounded bg-surface-container-highest text-on-surface font-body text-label-md whitespace-nowrap border border-outline-variant shadow-md">Search</span>
+          </a>
+          <a href="../accounts/Accounts.html" aria-label="Accounts" class="nav-item relative w-11 h-11 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">manage_accounts</span>
+            <span class="nav-tooltip absolute left-14 px-gutter-sm py-gutter-xs rounded bg-surface-container-highest text-on-surface font-body text-label-md whitespace-nowrap border border-outline-variant shadow-md">Accounts</span>
+          </a>
+          <a href="../settings/Settings.html" aria-label="Settings" class="nav-item relative w-11 h-11 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">settings</span>
+            <span class="nav-tooltip absolute left-14 px-gutter-sm py-gutter-xs rounded bg-surface-container-highest text-on-surface font-body text-label-md whitespace-nowrap border border-outline-variant shadow-md">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="flex flex-col items-center gap-gutter-sm">
+        <a href="../login/Login.html" aria-label="Lock session" class="nav-item relative w-10 h-10 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface flex items-center justify-center transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">lock</span>
+          <span class="nav-tooltip absolute left-14 px-gutter-sm py-gutter-xs rounded bg-surface-container-highest text-on-surface font-body text-label-md whitespace-nowrap border border-outline-variant shadow-md">Lock app</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main 40/60 Search Workspace -->
+    <main class="flex-1 flex flex-col md:flex-row min-w-0 min-h-screen">
+      <!-- Search & Results Panel (40%) -->
+      <section aria-label="Search messages" style="flex-basis: 40%;" class="w-full md:w-auto flex flex-col bg-surface border-r border-outline-variant min-w-[300px]">
+        <header class="p-gutter-lg border-b border-outline-variant flex flex-col gap-gutter-md bg-surface-container-low/50">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Search</h1>
+            <select id="scope-select" aria-label="Search scope" class="px-gutter-sm py-gutter-xs rounded bg-surface-container border border-outline-variant text-on-surface font-body text-label-md focus:border-primary focus-visible:ring-2 focus-visible:ring-primary focus:outline-none">
+              <option value="all">All connected accounts</option>
+              <option value="work">Work Primary only</option>
+              <option value="dev">Dev &amp; Auth only</option>
+              <option value="personal">Personal only</option>
+            </select>
+          </div>
+
+          <!-- Search Input -->
+          <div class="relative flex items-center">
+            <span aria-hidden="true" class="material-symbols-outlined text-outline text-title-lg absolute left-3 pointer-events-none">search</span>
+            <input id="search-input" type="search" value="verification" placeholder="Search sender, email, subject, or body..." class="w-full pl-10 pr-gutter-md py-gutter-sm rounded bg-surface-container border border-outline-variant text-on-surface font-body text-body-md placeholder:text-outline focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+          </div>
+
+          <!-- Quick Suggestions -->
+          <div class="flex items-center gap-gutter-xs flex-wrap">
+            <span data-design-text-token="label-sm" class="font-body text-label-sm text-outline">Suggestions:</span>
+            <button type="button" class="suggestion-chip px-gutter-sm py-0.5 rounded-full bg-surface-container-high hover:bg-secondary-container text-on-surface-variant hover:text-on-secondary-container font-body text-label-md transition-colors duration-state-change">verification</button>
+            <button type="button" class="suggestion-chip px-gutter-sm py-0.5 rounded-full bg-surface-container-high hover:bg-secondary-container text-on-surface-variant hover:text-on-secondary-container font-body text-label-md transition-colors duration-state-change">github</button>
+            <button type="button" class="suggestion-chip px-gutter-sm py-0.5 rounded-full bg-surface-container-high hover:bg-secondary-container text-on-surface-variant hover:text-on-secondary-container font-body text-label-md transition-colors duration-state-change">security@linear.app</button>
+            <button type="button" class="suggestion-chip px-gutter-sm py-0.5 rounded-full bg-surface-container-high hover:bg-secondary-container text-on-surface-variant hover:text-on-secondary-container font-body text-label-md transition-colors duration-state-change">nonexistent-query</button>
+          </div>
+        </header>
+
+        <div id="results-container" class="flex-1 overflow-y-auto">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- Reading Panel (60%) -->
+      <section id="search-reader" aria-label="Selected result" style="flex-basis: 60%;" class="flex-1 bg-surface-container-low flex flex-col p-gutter-xl gap-gutter-lg">
+        <div class="flex items-start justify-between gap-gutter-md pb-gutter-lg border-b border-outline-variant">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="inline-flex items-center gap-1.5 self-start px-gutter-sm py-0.5 rounded-full bg-surface-container-high border border-outline-variant font-body text-label-md text-on-surface-variant">
+              <span class="w-2 h-2 rounded-full bg-acct-violet"></span>
+              Work Primary
+            </span>
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Your login verification code: 482910</h2>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">From Linear Security &lt;security@linear.app&gt; • 10:42 AM</span>
+          </div>
+        </div>
+
+        <div class="p-gutter-lg rounded-md bg-surface-container border border-primary/40 flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-body text-label-md text-primary">Detected verification code</span>
+            <span data-design-text-token="mono-md" class="font-mono text-headline-lg text-on-surface tracking-widest tabular-nums">482910</span>
+          </div>
+          <button type="button" onclick="this.querySelector(&#39;.btn-lbl&#39;).textContent=&#39;Copied!&#39;" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-primary-container text-on-primary-container font-body text-label-lg hover:bg-primary hover:text-on-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">content_copy</span>
+            <span class="btn-lbl">Copy code</span>
+          </button>
+        </div>
+
+        <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface max-w-prose text-pretty">
+          A sign-in attempt was requested for your Linear workspace from Chrome on Linux. Enter the 6-digit verification code above to continue.
+        </p>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const DATA = [
+      { id: 's1', account: 'work', accountLabel: 'Work Primary', color: 'bg-acct-violet', sender: 'Linear Security', email: 'security@linear.app', subject: 'Your login verification code: 482910', preview: 'Use this 6-digit single-use code to complete sign-in.', time: '10:42 AM' },
+      { id: 's2', account: 'dev', accountLabel: 'Dev & Auth', color: 'bg-acct-teal', sender: 'GitHub', email: 'noreply@github.com', subject: '[GitHub] Please verify your device', preview: 'Verification code: 739104 — New passkey sign-in initiated.', time: '10:18 AM' },
+      { id: 's3', account: 'personal', accountLabel: 'Personal', color: 'bg-acct-amber', sender: 'Stripe Billing', email: 'support@stripe.com', subject: 'Confirm your email address for Stripe Dashboard', preview: 'Click the verification link below to confirm your email.', time: 'Yesterday' }
+    ];
+
+    function renderResults() {
+      const q = document.getElementById('search-input').value.trim().toLowerCase();
+      const scope = document.getElementById('scope-select').value;
+      const filtered = DATA.filter(item => {
+        const matchesScope = scope === 'all' || item.account === scope;
+        const matchesQuery = !q || [item.sender, item.email, item.subject, item.preview].some(f => f.toLowerCase().includes(q));
+        return matchesScope && matchesQuery;
+      });
+
+      const container = document.getElementById('results-container');
+      if (!filtered.length) {
+        container.innerHTML = `
+          <div class="p-section flex flex-col items-center justify-center text-center gap-gutter-md">
+            <span class="material-symbols-outlined text-display-lg text-outline" aria-hidden="true">search_off</span>
+            <h2 data-design-text-token="title-lg" class="font-body text-title-lg text-on-surface">No search results</h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">No messages matched "${q}" in this scope.</p>
+            <button type="button" id="clear-search-btn" class="px-gutter-lg py-gutter-sm rounded bg-surface-container-high border border-outline-variant text-on-surface font-body text-label-lg hover:bg-surface-container-highest">
+              Clear search
+            </button>
+          </div>
+        `;
+        document.getElementById('clear-search-btn').addEventListener('click', () => {
+          document.getElementById('search-input').value = '';
+          renderResults();
+        });
+        return;
+      }
+
+      container.innerHTML = `<ul class="divide-y divide-outline-variant/40">` + filtered.map(item => `
+        <li class="px-gutter-lg py-gutter-md hover:bg-surface-container-low cursor-pointer flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span class="font-body text-title-md text-on-surface">${item.sender}</span>
+            <span class="font-body text-label-md text-outline tabular-nums">${item.time}</span>
+          </div>
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span class="font-body text-body-md text-on-surface font-medium truncate">${item.subject}</span>
+            <span class="inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-full bg-surface-container-highest text-on-surface-variant font-body text-label-sm shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full ${item.color}"></span>
+              ${item.accountLabel}
+            </span>
+          </div>
+          <p class="font-body text-body-sm text-on-surface-variant truncate">${item.preview}</p>
+        </li>
+      `).join('') + `</ul>`;
+    }
+
+    document.getElementById('search-input').addEventListener('input', renderResults);
+    document.getElementById('scope-select').addEventListener('change', renderResults);
+    document.querySelectorAll('.suggestion-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.getElementById('search-input').value = chip.textContent;
+        renderResults();
+      });
+    });
+
+    renderResults();
+  </script>
+
+
+</body></html>

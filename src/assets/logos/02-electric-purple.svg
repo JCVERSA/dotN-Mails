@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="360" viewBox="250 145 680 320" role="img" aria-labelledby="title desc">
+  <title id="title">dotV Mails emblem — Electric Purple</title>
+  <desc id="desc">Standalone six-tile geometric violet emblem on a transparent background.</desc>
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F0D8FF"/>
+      <stop offset=".48" stop-color="#B45CFF"/>
+      <stop offset="1" stop-color="#6D28D9"/>
+    </linearGradient>
+    <filter id="glow" x="-45%" y="-45%" width="190%" height="190%">
+      <feGaussianBlur stdDeviation="7" result="blur"/>
+      <feFlood flood-color="#A855F7" flood-opacity=".65"/>
+      <feComposite in2="blur" operator="in"/>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <g filter="url(#glow)" stroke="#F0D8FF" stroke-opacity=".52" stroke-width="1.2">
+    <path d="M480 166 L558 210 L490 254 L412 210 Z" fill="#F0D8FF" fill-opacity=".98" />
+<path d="M654 166 L732 210 L664 254 L586 210 Z" fill="#B45CFF" fill-opacity=".98" />
+<path d="M372 248 L506 325 L414 384 L280 307 Z" fill="#6D28D9" fill-opacity=".98" />
+<path d="M572 230 L662 284 L572 338 L482 284 Z" fill="#B45CFF" fill-opacity=".98" />
+<path d="M806 248 L898 307 L766 384 L674 325 Z" fill="#6D28D9" fill-opacity=".98" />
+<path d="M572 342 L662 397 L572 452 L482 397 Z" fill="#F0D8FF" fill-opacity=".98" />
+  </g>
+</svg>

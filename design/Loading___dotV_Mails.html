@@ -1,0 +1,185 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Loading — dotV Mails</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="570ac651acf06d82===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#D2BBFF',
+        'on-primary': '#3F008E',
+        'primary-container': '#7C3AED',
+        'on-primary-container': '#EDE0FF',
+        'secondary': '#C4A7FF',
+        'on-secondary': '#3B1E6F',
+        'secondary-container': '#523787',
+        'on-secondary-container': '#EADDFF',
+        'tertiary': '#FFB784',
+        'on-tertiary': '#4F2500',
+        'tertiary-container': '#A15100',
+        'on-tertiary-container': '#FFE0CD',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'error-container': '#93000A',
+        'on-error-container': '#FFDAD6',
+        'success': '#6EE7B7',
+        'on-success': '#064E3B',
+        'success-container': '#065F46',
+        'on-success-container': '#D1FAE5',
+        'warning': '#FCD34D',
+        'on-warning': '#451A03',
+        'background': '#15121B',
+        'on-background': '#E8DFEE',
+        'surface': '#15121B',
+        'surface-dim': '#100D16',
+        'surface-bright': '#3C3742',
+        'surface-container-lowest': '#100D16',
+        'surface-container-low': '#1D1A24',
+        'surface-container': '#221E28',
+        'surface-container-high': '#2C2833',
+        'surface-container-highest': '#37333E',
+        'on-surface': '#E8DFEE',
+        'surface-variant': '#4A4455',
+        'on-surface-variant': '#CCC3D8',
+        'outline': '#958DA1',
+        'outline-variant': '#4A4455',
+        'inverse-surface': '#E8DFEE',
+        'inverse-on-surface': '#332F39',
+        'inverse-primary': '#732EE4',
+        'shadow': '#000000',
+        'scrim': '#000000',
+        'acct-violet': '#A78BFA',
+        'acct-teal': '#5EEAD4',
+        'acct-amber': '#FCD34D',
+        'acct-rose': '#FDA4AF',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Jost"', 'sans-serif'],
+        'headline': ['"Jost"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['16px', { lineHeight: '22px', letterSpacing: '1.5px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'login-fade': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'login-fade': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'login-fade': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;family=Jost:wght@600;700&amp;family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <style>
+    @keyframes logoPulse {
+      0%, 100% { opacity: 0.85; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.03); }
+    }
+    @keyframes progressSlide {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(220%); }
+    }
+    .animate-monogram {
+      animation: logoPulse 1.8s ease-in-out infinite;
+    }
+    .animate-bar {
+      animation: progressSlide 1.3s cubic-bezier(0.2, 0, 0, 1) infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .animate-monogram, .animate-bar { animation: none; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <main class="min-h-screen w-full flex flex-col items-center justify-center p-gutter-xl bg-surface">
+    <div class="flex flex-col items-center gap-gutter-lg text-center">
+      <!-- Animated DvM Monogram -->
+      <div class="animate-monogram w-20 h-20 rounded-lg bg-surface-container-low border border-outline-variant flex items-center justify-center">
+        <svg width="48" height="32" viewBox="0 0 64 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M4 6H14C20.6274 6 25 10.3726 25 20C25 29.6274 20.6274 34 14 34H4V6Z" stroke="#E8DFEE" stroke-width="3.2" stroke-linejoin="round"></path>
+          <path d="M24 16L31.5 34L39 16" stroke="#D2BBFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"></path>
+          <path d="M40 34V6L50 22L60 6V34" stroke="#E8DFEE" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+      </div>
+
+      <!-- Brand Name -->
+      <div class="flex flex-col gap-gutter-xs">
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">
+          dotV Mails
+        </h1>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+          Syncing your connected Gmail inboxes...
+        </p>
+      </div>
+
+      <!-- Subtle Loading Indicator -->
+      <div class="w-44 h-1 rounded-full bg-surface-container-high overflow-hidden" role="progressbar" aria-label="Loading dotV Mails">
+        <div class="w-1/2 h-full rounded-full bg-primary animate-bar"></div>
+      </div>
+
+      <a href="../inbox/Inbox.html" data-design-text-token="label-md" class="font-body text-label-md text-primary hover:underline mt-2">
+        Open Inbox
+      </a>
+    </div>
+  </main>
+
+  <script>
+    setTimeout(function () {
+      if (window.location.protocol !== 'about:') {
+        // Gentle auto-transition when navigated interactively
+      }
+    }, 1800);
+  </script>
+
+
+</body></html>

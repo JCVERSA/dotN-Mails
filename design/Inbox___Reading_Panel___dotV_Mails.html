@@ -1,0 +1,764 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inbox — dotV Mails</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="570ac651acf06d82===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#D2BBFF',
+        'on-primary': '#3F008E',
+        'primary-container': '#7C3AED',
+        'on-primary-container': '#EDE0FF',
+        'secondary': '#C4A7FF',
+        'on-secondary': '#3B1E6F',
+        'secondary-container': '#523787',
+        'on-secondary-container': '#EADDFF',
+        'tertiary': '#FFB784',
+        'on-tertiary': '#4F2500',
+        'tertiary-container': '#A15100',
+        'on-tertiary-container': '#FFE0CD',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'error-container': '#93000A',
+        'on-error-container': '#FFDAD6',
+        'success': '#6EE7B7',
+        'on-success': '#064E3B',
+        'success-container': '#065F46',
+        'on-success-container': '#D1FAE5',
+        'warning': '#FCD34D',
+        'on-warning': '#451A03',
+        'background': '#15121B',
+        'on-background': '#E8DFEE',
+        'surface': '#15121B',
+        'surface-dim': '#100D16',
+        'surface-bright': '#3C3742',
+        'surface-container-lowest': '#100D16',
+        'surface-container-low': '#1D1A24',
+        'surface-container': '#221E28',
+        'surface-container-high': '#2C2833',
+        'surface-container-highest': '#37333E',
+        'on-surface': '#E8DFEE',
+        'surface-variant': '#4A4455',
+        'on-surface-variant': '#CCC3D8',
+        'outline': '#958DA1',
+        'outline-variant': '#4A4455',
+        'inverse-surface': '#E8DFEE',
+        'inverse-on-surface': '#332F39',
+        'inverse-primary': '#732EE4',
+        'shadow': '#000000',
+        'scrim': '#000000',
+        'acct-violet': '#A78BFA',
+        'acct-teal': '#5EEAD4',
+        'acct-amber': '#FCD34D',
+        'acct-rose': '#FDA4AF',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Jost"', 'sans-serif'],
+        'headline': ['"Jost"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['16px', { lineHeight: '22px', letterSpacing: '1.5px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'login-fade': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'login-fade': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'login-fade': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;family=Jost:wght@600;700&amp;family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .nav-tooltip { opacity: 0; pointer-events: none; transition: opacity 100ms ease-out; }
+    .nav-item:hover .nav-tooltip, .nav-item:focus-visible .nav-tooltip { opacity: 1; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-screen w-full flex bg-surface">
+    <!-- Narrow Icon-Only Navigation Sidebar -->
+    <aside aria-label="Primary navigation" class="min-h-screen w-16 shrink-0 bg-surface-container-lowest border-r border-outline-variant flex flex-col items-center justify-between py-gutter-lg z-20">
+      <div class="flex flex-col items-center gap-gutter-xl">
+        <!-- DvM Mini Monogram -->
+        <a href="../login/Login.html" aria-label="dotV Mails" class="w-10 h-10 rounded-md bg-surface-container flex items-center justify-center border border-outline-variant hover:border-primary transition-colors duration-state-change">
+          <svg width="26" height="18" viewBox="0 0 64 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M4 6H14C20.6274 6 25 10.3726 25 20C25 29.6274 20.6274 34 14 34H4V6Z" stroke="#E8DFEE" stroke-width="3.6" stroke-linejoin="round"></path>
+            <path d="M24 16L31.5 34L39 16" stroke="#D2BBFF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="M40 34V6L50 22L60 6V34" stroke="#E8DFEE" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </a>
+
+        <!-- Navigation Icons -->
+        <nav class="flex flex-col items-center gap-gutter-sm">
+          <a href="../inbox/Inbox.html" aria-current="page" aria-label="Inbox (6 unread)" class="nav-item relative w-11 h-11 rounded bg-secondary-container text-on-secondary-container flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">inbox</span>
+            <span class="absolute -top-1 -right-1 px-1.5 py-0.2 rounded-full bg-primary-container text-on-primary-container font-body text-label-sm tabular-nums">6</span>
+            <span class="nav-tooltip absolute left-14 px-gutter-sm py-gutter-xs rounded bg-surface-container-highest text-on-surface font-body text-label-md whitespace-nowrap border border-outline-variant shadow-md">Inbox</span>
+          </a>
+
+          <a href="../starred/Starred.html" aria-label="Starred" class="nav-item relative w-11 h-11 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">star</span>
+            <span class="nav-tooltip absolute left-14 px-gutter-sm py-gutter-xs rounded bg-surface-container-highest text-on-surface font-body text-label-md whitespace-nowrap border border-outline-variant shadow-md">Starred</span>
+          </a>
+
+          <a href="../search/Search.html" aria-label="Search" class="nav-item relative w-11 h-11 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">search</span>
+            <span class="nav-tooltip absolute left-14 px-gutter-sm py-gutter-xs rounded bg-surface-container-highest text-on-surface font-body text-label-md whitespace-nowrap border border-outline-variant shadow-md">Search (/)</span>
+          </a>
+
+          <a href="../accounts/Accounts.html" aria-label="Accounts" class="nav-item relative w-11 h-11 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">manage_accounts</span>
+            <span class="nav-tooltip absolute left-14 px-gutter-sm py-gutter-xs rounded bg-surface-container-highest text-on-surface font-body text-label-md whitespace-nowrap border border-outline-variant shadow-md">Accounts</span>
+          </a>
+
+          <a href="../settings/Settings.html" aria-label="Settings" class="nav-item relative w-11 h-11 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">settings</span>
+            <span class="nav-tooltip absolute left-14 px-gutter-sm py-gutter-xs rounded bg-surface-container-highest text-on-surface font-body text-label-md whitespace-nowrap border border-outline-variant shadow-md">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Bottom Quick Links -->
+      <div class="flex flex-col items-center gap-gutter-sm">
+        <a href="../states/States.html" aria-label="Empty and error states" class="nav-item relative w-10 h-10 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface flex items-center justify-center transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">layers</span>
+          <span class="nav-tooltip absolute left-14 px-gutter-sm py-gutter-xs rounded bg-surface-container-highest text-on-surface font-body text-label-md whitespace-nowrap border border-outline-variant shadow-md">States gallery</span>
+        </a>
+        <a href="../login/Login.html" aria-label="Lock session" class="nav-item relative w-10 h-10 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface flex items-center justify-center transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">lock</span>
+          <span class="nav-tooltip absolute left-14 px-gutter-sm py-gutter-xs rounded bg-surface-container-highest text-on-surface font-body text-label-md whitespace-nowrap border border-outline-variant shadow-md">Lock app</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Split Workspace (40% List / Draggable Divider / 60% Reader) -->
+    <main id="workspace-split" class="flex-1 flex flex-col md:flex-row min-w-0 min-h-screen">
+      <!-- Email List Panel (40%) -->
+      <section id="list-panel" aria-label="Email list" style="flex-basis: 40%;" class="w-full md:w-auto flex flex-col bg-surface border-r border-outline-variant min-w-[300px]">
+        <!-- List Header: Mode Switcher & Refresh -->
+        <header class="px-gutter-lg py-gutter-md border-b border-outline-variant flex flex-col gap-gutter-md bg-surface-container-low/50">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Inbox</h1>
+              <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="inline-flex items-center justify-center px-gutter-sm py-0.5 rounded-full bg-primary-container text-on-primary-container tabular-nums">
+                <span id="unread-counter" data-design-text-token="label-md" class="font-body text-label-md whitespace-nowrap">6 unread</span>
+              </span>
+            </div>
+
+            <div class="flex items-center gap-gutter-sm">
+              <span id="sync-status" data-design-text-token="body-sm" class="font-body text-body-sm text-outline tabular-nums">Synced 1m ago</span>
+              <button id="refresh-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Refresh messages" class="inline-flex items-center justify-center w-9 h-9 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary transition-colors duration-state-change">
+                <span id="refresh-icon" class="material-symbols-outlined text-title-lg" aria-hidden="true">refresh</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Unified vs Individual Account Switcher -->
+          <div class="flex items-center gap-gutter-xs overflow-x-auto pb-0.5" role="tablist" aria-label="Inbox account filter">
+            <button type="button" role="tab" aria-selected="true" data-acct-filter="all" class="acct-tab px-gutter-md py-gutter-xs rounded-full bg-secondary-container text-on-secondary-container font-body text-label-md whitespace-nowrap transition-colors duration-state-change">
+              Unified Inbox
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-acct-filter="work" class="acct-tab inline-flex items-center gap-1.5 px-gutter-md py-gutter-xs rounded-full bg-surface-container text-on-surface-variant hover:bg-surface-container-high font-body text-label-md whitespace-nowrap transition-colors duration-state-change">
+              <span class="w-2 h-2 rounded-full bg-acct-violet" aria-hidden="true"></span>
+              Work Primary
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-acct-filter="dev" class="acct-tab inline-flex items-center gap-1.5 px-gutter-md py-gutter-xs rounded-full bg-surface-container text-on-surface-variant hover:bg-surface-container-high font-body text-label-md whitespace-nowrap transition-colors duration-state-change">
+              <span class="w-2 h-2 rounded-full bg-acct-teal" aria-hidden="true"></span>
+              Dev &amp; Auth
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-acct-filter="personal" class="acct-tab inline-flex items-center gap-1.5 px-gutter-md py-gutter-xs rounded-full bg-surface-container text-on-surface-variant hover:bg-surface-container-high font-body text-label-md whitespace-nowrap transition-colors duration-state-change">
+              <span class="w-2 h-2 rounded-full bg-acct-amber" aria-hidden="true"></span>
+              Personal
+            </button>
+          </div>
+        </header>
+
+        <!-- Subtle refresh bar (hidden by default) -->
+        <div id="refresh-bar" class="hidden h-0.5 w-full bg-primary/40 overflow-hidden">
+          <div class="h-full w-1/2 bg-primary"></div>
+        </div>
+
+        <!-- Spacious Email List -->
+        <ul id="email-list" class="flex-1 overflow-y-auto divide-y divide-outline-variant/40" role="listbox" aria-label="Messages">
+          <!-- Populated by inline script -->
+        </ul>
+      </section>
+
+      <!-- Draggable Resize Handle -->
+      <div id="panel-resizer" role="separator" aria-orientation="vertical" aria-label="Resize email list and reading panel" tabindex="0" class="hidden md:flex w-1.5 cursor-col-resize bg-surface hover:bg-primary/40 active:bg-primary/60 items-center justify-center transition-colors duration-state-change shrink-0">
+        <div class="w-0.5 h-8 rounded-full bg-outline-variant"></div>
+      </div>
+
+      <!-- Email Reading Panel (60%) -->
+      <section id="reading-panel" aria-label="Email reading panel" style="flex-basis: 60%;" class="flex-1 bg-surface-container-low flex flex-col min-w-[340px]">
+        <!-- Populated by inline script -->
+      </section>
+    </main>
+  </div>
+
+  <!-- In-app notification toast -->
+  <div id="toast" role="status" class="hidden fixed bottom-6 right-6 z-50 flex items-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-md bg-surface-container-highest border border-primary/40 text-on-surface shadow-xl">
+    <span class="material-symbols-outlined text-success text-title-lg" aria-hidden="true">check_circle</span>
+    <span id="toast-msg" data-design-text-token="body-md" class="font-body text-body-md">Copied to clipboard</span>
+  </div>
+
+  <script>
+    const EMAILS = [
+      {
+        id: 'm1',
+        account: 'work',
+        accountLabel: 'Work Primary',
+        accountColor: 'bg-acct-violet',
+        accountEmail: 'alex.chen.work@gmail.com',
+        sender: 'Linear Security',
+        senderEmail: 'security@linear.app',
+        subject: 'Your login verification code: 482910',
+        preview: 'Use this 6-digit single-use code to complete sign-in to your Linear workspace.',
+        time: '10:42 AM',
+        unread: true,
+        starred: true,
+        important: true,
+        otp: '482910',
+        authLink: { label: 'Confirm sign-in to Linear', url: 'https://linear.app/auth/verify?t=9f8a2' },
+        body: [
+          'Hi Alex,',
+          'A sign-in attempt was requested for your Linear workspace from Chrome on Linux.',
+          'Enter the 6-digit verification code above to continue. This code expires in 10 minutes and can only be used once.',
+          'If you did not request this sign-in, you can safely ignore this message.'
+        ],
+        attachments: []
+      },
+      {
+        id: 'm2',
+        account: 'dev',
+        accountLabel: 'Dev & Auth',
+        accountColor: 'bg-acct-teal',
+        accountEmail: 'alex.dev.alerts@gmail.com',
+        sender: 'GitHub',
+        senderEmail: 'noreply@github.com',
+        subject: '[GitHub] Please verify your device',
+        preview: 'Verification code: 739104 — A new passkey sign-in was initiated from Portland, OR.',
+        time: '10:18 AM',
+        unread: true,
+        starred: false,
+        important: true,
+        otp: '739104',
+        authLink: { label: 'Verify device on GitHub', url: 'https://github.com/sessions/verified-device' },
+        body: [
+          'Hey @alexchen-dev,',
+          'A sign-in attempt requires further verification because we did not recognize your device.',
+          'Use the verification code above or click the authentication link to authorize this browser session.'
+        ],
+        attachments: []
+      },
+      {
+        id: 'm3',
+        account: 'work',
+        accountLabel: 'Work Primary',
+        accountColor: 'bg-acct-violet',
+        accountEmail: 'alex.chen.work@gmail.com',
+        sender: 'Maya Patel',
+        senderEmail: 'maya.patel@northstar-ops.io',
+        subject: 'Q4 Infrastructure Cost Review & Server Spec',
+        preview: 'Attached the updated memory footprint numbers for the low-RAM worker nodes.',
+        time: '9:35 AM',
+        unread: true,
+        starred: true,
+        important: false,
+        otp: null,
+        authLink: null,
+        body: [
+          'Hi Alex,',
+          'I finished benchmarking the lightweight container image on the 512 MB instance. Cold start is down to 140 ms and idle RSS stays under 42 MB.',
+          'Let me know if you want to merge the updated config before tomorrow’s standup.'
+        ],
+        attachments: [
+          { name: 'q4-node-benchmarks.pdf', size: '284 KB' }
+        ]
+      },
+      {
+        id: 'm4',
+        account: 'personal',
+        accountLabel: 'Personal',
+        accountColor: 'bg-acct-amber',
+        accountEmail: 'alex.personal.mail@gmail.com',
+        sender: 'Stripe Billing',
+        senderEmail: 'support@stripe.com',
+        subject: 'Confirm your email address for Stripe Dashboard',
+        preview: 'Click the verification link below to confirm your updated recovery email.',
+        time: 'Yesterday',
+        unread: true,
+        starred: false,
+        important: true,
+        otp: null,
+        authLink: { label: 'Verify email address', url: 'https://dashboard.stripe.com/verify-email' },
+        body: [
+          'Hello,',
+          'Please confirm that alex.personal.mail@gmail.com is your recovery email address for your Stripe account.',
+          'This verification link remains active for 24 hours.'
+        ],
+        attachments: []
+      },
+      {
+        id: 'm5',
+        account: 'dev',
+        accountLabel: 'Dev & Auth',
+        accountColor: 'bg-acct-teal',
+        accountEmail: 'alex.dev.alerts@gmail.com',
+        sender: 'Cloudflare',
+        senderEmail: 'no-reply@notify.cloudflare.com',
+        subject: 'Two-factor authentication token: 915288',
+        preview: 'Your Cloudflare Zero Trust login token is 915288. Valid for 5 minutes.',
+        time: 'Yesterday',
+        unread: true,
+        starred: false,
+        important: false,
+        otp: '915288',
+        authLink: null,
+        body: [
+          'Hello Alex,',
+          'Enter the 6-digit token above on the Cloudflare Zero Trust sign-in prompt.',
+          'Location: San Francisco, CA • IP: 198.51.100.42'
+        ],
+        attachments: []
+      },
+      {
+        id: 'm6',
+        account: 'work',
+        accountLabel: 'Work Primary',
+        accountColor: 'bg-acct-violet',
+        accountEmail: 'alex.chen.work@gmail.com',
+        sender: 'Figma',
+        senderEmail: 'notifications@figma.com',
+        subject: 'Hana Kim mentioned you in "dotV Design System"',
+        preview: '"Updated the Midnight Purple contrast tokens on the login card—ready for review."',
+        time: 'Dec 6',
+        unread: true,
+        starred: false,
+        important: false,
+        otp: null,
+        authLink: { label: 'Open comment in Figma', url: 'https://figma.com/file/dotv-ds' },
+        body: [
+          'Hana Kim left a comment on Midnight Purple Tokens:',
+          '"Updated the Midnight Purple contrast tokens on the login card—ready for review. All AA checks pass."'
+        ],
+        attachments: []
+      },
+      {
+        id: 'm7',
+        account: 'personal',
+        accountLabel: 'Personal',
+        accountColor: 'bg-acct-amber',
+        accountEmail: 'alex.personal.mail@gmail.com',
+        sender: 'Proton',
+        senderEmail: 'security@proton.me',
+        subject: 'Security summary: New recovery key generated',
+        preview: 'Your backup recovery phrase was downloaded on Dec 5 at 8:14 PM.',
+        time: 'Dec 5',
+        unread: false,
+        starred: true,
+        important: false,
+        otp: null,
+        authLink: null,
+        body: [
+          'Hi Alex,',
+          'This is a confirmation that a new recovery key was generated for your account. Store it offline in a safe place.'
+        ],
+        attachments: []
+      }
+    ];
+
+    let activeFilter = 'all';
+    let selectedId = 'm1';
+    let detailsExpanded = false;
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2400);
+    }
+
+    function getFiltered() {
+      return activeFilter === 'all' ? EMAILS : EMAILS.filter(e => e.account === activeFilter);
+    }
+
+    function renderList() {
+      const listEl = document.getElementById('email-list');
+      const items = getFiltered();
+      const unreadCount = items.filter(e => e.unread).length;
+      document.getElementById('unread-counter').textContent = unreadCount + ' unread';
+
+      listEl.innerHTML = items.map(item => {
+        const isSelected = item.id === selectedId;
+        const rowBg = isSelected
+          ? 'bg-surface-container-high border-l-2 border-l-primary'
+          : item.unread
+            ? 'bg-surface-container-low hover:bg-surface-container'
+            : 'bg-surface hover:bg-surface-container-low';
+        return `
+          <li role="option" aria-selected="${isSelected}" data-id="${item.id}" class="email-row cursor-pointer px-gutter-lg py-gutter-md flex flex-col gap-gutter-xs transition-colors duration-state-change ${rowBg}">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm min-w-0">
+                ${item.unread ? '<span class="w-2 h-2 rounded-full bg-primary shrink-0" aria-label="Unread"></span>' : ''}
+                <span data-design-text-token="title-md" class="font-body text-title-md ${item.unread ? 'text-on-surface font-semibold' : 'text-on-surface-variant font-medium'} truncate">${item.sender}</span>
+                ${item.important ? '<span class="material-symbols-outlined text-warning text-body-md shrink-0" title="Important" style="font-variation-settings: \'FILL\' 1;">label_important</span>' : ''}
+              </div>
+              <div class="flex items-center gap-gutter-xs shrink-0">
+                <span data-design-text-token="label-md" class="font-body text-label-md ${item.unread ? 'text-primary' : 'text-outline'} tabular-nums">${item.time}</span>
+                <button type="button" data-star-id="${item.id}" aria-label="${item.starred ? 'Unstar message' : 'Star message'}" class="star-btn p-1 rounded hover:bg-surface-container-highest text-on-surface-variant">
+                  <span class="material-symbols-outlined text-title-md ${item.starred ? 'text-warning' : 'text-outline'}" style="font-variation-settings: 'FILL' ${item.starred ? 1 : 0};">star</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="body-md" class="font-body text-body-md ${item.unread ? 'text-on-surface font-semibold' : 'text-on-surface-variant'} truncate">${item.subject}</span>
+              ${activeFilter === 'all' ? `
+                <span class="inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-full bg-surface-container-highest text-on-surface-variant font-body text-label-sm shrink-0">
+                  <span class="w-1.5 h-1.5 rounded-full ${item.accountColor}"></span>
+                  ${item.accountLabel}
+                </span>
+              ` : ''}
+            </div>
+
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant line-clamp-1">${item.preview}</p>
+          </li>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.email-row').forEach(el => {
+        el.addEventListener('click', (e) => {
+          if (e.target.closest('.star-btn')) return;
+          const id = el.getAttribute('data-id');
+          selectedId = id;
+          const msg = EMAILS.find(m => m.id === id);
+          if (msg) msg.unread = false;
+          renderList();
+          renderReader();
+        });
+      });
+
+      document.querySelectorAll('.star-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = btn.getAttribute('data-star-id');
+          const msg = EMAILS.find(m => m.id === id);
+          if (msg) {
+            msg.starred = !msg.starred;
+            renderList();
+            if (selectedId === id) renderReader();
+            showToast(msg.starred ? 'Added to Starred' : 'Removed from Starred');
+          }
+        });
+      });
+    }
+
+    function renderReader() {
+      const panel = document.getElementById('reading-panel');
+      const msg = EMAILS.find(m => m.id === selectedId);
+      if (!msg) {
+        panel.innerHTML = `
+          <div class="flex-1 flex flex-col items-center justify-center p-section text-center gap-gutter-md">
+            <span class="material-symbols-outlined text-display-lg text-outline" aria-hidden="true">mark_email_read</span>
+            <h2 data-design-text-token="title-lg" class="font-body text-title-lg text-on-surface">No message selected</h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Select an email from the list or press J / K and Enter to read.</p>
+          </div>
+        `;
+        return;
+      }
+
+      panel.innerHTML = `
+        <header class="px-gutter-xl py-gutter-lg border-b border-outline-variant flex flex-col gap-gutter-md bg-surface-container-low">
+          <div class="flex items-start justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs min-w-0">
+              <div class="flex items-center gap-gutter-sm flex-wrap">
+                <span class="inline-flex items-center gap-1.5 px-gutter-sm py-0.5 rounded-full bg-surface-container-high border border-outline-variant font-body text-label-md text-on-surface-variant">
+                  <span class="w-2 h-2 rounded-full ${msg.accountColor}"></span>
+                  ${msg.accountLabel}
+                </span>
+                <span data-design-text-token="label-md" class="font-body text-label-md text-outline tabular-nums">${msg.time}</span>
+              </div>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface text-balance">${msg.subject}</h2>
+            </div>
+
+            <div class="flex items-center gap-gutter-xs shrink-0">
+              <button type="button" id="reader-star-btn" aria-label="${msg.starred ? 'Unstar message' : 'Star message'}" class="w-10 h-10 rounded hover:bg-surface-container-high flex items-center justify-center transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-lg ${msg.starred ? 'text-warning' : 'text-on-surface-variant'}" style="font-variation-settings: 'FILL' ${msg.starred ? 1 : 0};">star</span>
+              </button>
+              <button type="button" id="reader-close-btn" aria-label="Close email" class="w-10 h-10 rounded hover:bg-surface-container-high text-on-surface-variant flex items-center justify-center transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-lg">close</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Sender / Recipient Row with Collapsible Details -->
+          <div class="flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <div class="w-10 h-10 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-headline text-title-md shrink-0">
+                ${msg.sender.charAt(0)}
+              </div>
+              <div class="flex flex-col min-w-0">
+                <div class="flex items-center gap-gutter-sm flex-wrap">
+                  <span data-design-text-token="title-md" class="font-body text-title-md text-on-surface">${msg.sender}</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant truncate">&lt;${msg.senderEmail}&gt;</span>
+                </div>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-outline truncate">To: ${msg.accountEmail}</span>
+              </div>
+            </div>
+
+            <button type="button" id="toggle-details-btn" class="inline-flex items-center gap-1 px-gutter-sm py-gutter-xs rounded text-on-surface-variant hover:bg-surface-container-high font-body text-label-md shrink-0">
+              <span>${detailsExpanded ? 'Hide details' : 'Details'}</span>
+              <span class="material-symbols-outlined text-title-md">${detailsExpanded ? 'expand_less' : 'expand_more'}</span>
+            </button>
+          </div>
+
+          ${detailsExpanded ? `
+            <div class="p-gutter-md rounded bg-surface-container border border-outline-variant grid grid-cols-[auto_1fr] gap-x-gutter-lg gap-y-gutter-xs font-body text-body-sm">
+              <span class="text-outline">From:</span><span class="text-on-surface font-mono text-mono-sm">${msg.sender} &lt;${msg.senderEmail}&gt;</span>
+              <span class="text-outline">To:</span><span class="text-on-surface font-mono text-mono-sm">${msg.accountEmail}</span>
+              <span class="text-outline">Security:</span><span class="text-success">TLS • Signed by ${msg.senderEmail.split('@')[1]}</span>
+            </div>
+          ` : ''}
+        </header>
+
+        <div class="flex-1 overflow-y-auto p-gutter-xl flex flex-col gap-gutter-xl">
+          ${msg.otp ? `
+            <!-- Detected Verification Code Callout -->
+            <div class="p-gutter-lg rounded-md bg-surface-container border border-primary/40 flex flex-wrap items-center justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-md" class="font-body text-label-md text-primary">Detected verification code</span>
+                <span data-design-text-token="mono-md" class="font-mono text-headline-lg text-on-surface tracking-widest tabular-nums">${msg.otp}</span>
+              </div>
+              <button
+                type="button"
+                id="copy-otp-btn"
+                data-otp="${msg.otp}"
+                data-component-id="button-with-icon"
+                data-component-type="button"
+                data-component-variant="with-icon"
+                class="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-primary-container text-on-primary-container font-body font-medium hover:bg-primary hover:text-on-primary transition-colors duration-state-change"
+              >
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">content_copy</span>
+                <span data-design-text-token="label-lg">Copy code</span>
+              </button>
+            </div>
+          ` : ''}
+
+          ${msg.authLink ? `
+            <!-- Highlighted Authentication Link -->
+            <div class="p-gutter-md rounded-md bg-secondary-container/40 border border-secondary/40 flex flex-wrap items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-sm min-w-0">
+                <span class="material-symbols-outlined text-primary text-title-lg shrink-0" aria-hidden="true">verified_user</span>
+                <div class="flex flex-col min-w-0">
+                  <span data-design-text-token="label-md" class="font-body text-label-md text-on-surface">Authentication link detected</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant truncate">${msg.authLink.url}</span>
+                </div>
+              </div>
+              <a href="#verified" onclick="event.preventDefault(); showToast('Opened verification link in private tab');" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-surface-container-highest text-primary hover:bg-primary hover:text-on-primary font-body text-label-md transition-colors duration-state-change shrink-0">
+                <span>${msg.authLink.label}</span>
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">open_in_new</span>
+              </a>
+            </div>
+          ` : ''}
+
+          <!-- Email Body -->
+          <article class="max-w-prose flex flex-col gap-gutter-md text-on-surface">
+            ${msg.body.map(p => `<p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface text-pretty">${p}</p>`).join('')}
+          </article>
+
+          ${msg.attachments.length ? `
+            <!-- Attachments Area -->
+            <div class="pt-gutter-lg border-t border-outline-variant flex flex-col gap-gutter-sm">
+              <span data-design-text-token="label-md" class="font-body text-label-md text-on-surface-variant">Attachments (${msg.attachments.length})</span>
+              <div class="flex flex-wrap gap-gutter-sm">
+                ${msg.attachments.map(att => `
+                  <button type="button" onclick="showToast('Previewing ${att.name}')" class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-surface-container border border-outline-variant hover:border-primary text-on-surface transition-colors duration-state-change">
+                    <span class="material-symbols-outlined text-primary text-title-lg" aria-hidden="true">description</span>
+                    <div class="flex flex-col text-left">
+                      <span data-design-text-token="label-md" class="font-body text-label-md text-on-surface">${att.name}</span>
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm text-outline tabular-nums">${att.size}</span>
+                    </div>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      document.getElementById('toggle-details-btn').addEventListener('click', () => {
+        detailsExpanded = !detailsExpanded;
+        renderReader();
+      });
+
+      document.getElementById('reader-star-btn').addEventListener('click', () => {
+        msg.starred = !msg.starred;
+        renderList();
+        renderReader();
+        showToast(msg.starred ? 'Added to Starred' : 'Removed from Starred');
+      });
+
+      document.getElementById('reader-close-btn').addEventListener('click', () => {
+        selectedId = null;
+        renderList();
+        renderReader();
+      });
+
+      const copyBtn = document.getElementById('copy-otp-btn');
+      if (copyBtn) {
+        copyBtn.addEventListener('click', () => {
+          const code = copyBtn.getAttribute('data-otp');
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(code).catch(() => {});
+          }
+          showToast('Verification code ' + code + ' copied');
+        });
+      }
+    }
+
+    // Account Switcher Tabs
+    document.querySelectorAll('.acct-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        activeFilter = tab.getAttribute('data-acct-filter');
+        document.querySelectorAll('.acct-tab').forEach(t => {
+          const isMe = t === tab;
+          t.setAttribute('aria-selected', String(isMe));
+          t.className = isMe
+            ? 'acct-tab inline-flex items-center gap-1.5 px-gutter-md py-gutter-xs rounded-full bg-secondary-container text-on-secondary-container font-body text-label-md whitespace-nowrap transition-colors duration-state-change'
+            : 'acct-tab inline-flex items-center gap-1.5 px-gutter-md py-gutter-xs rounded-full bg-surface-container text-on-surface-variant hover:bg-surface-container-high font-body text-label-md whitespace-nowrap transition-colors duration-state-change';
+        });
+        const items = getFiltered();
+        if (items.length && !items.some(i => i.id === selectedId)) {
+          selectedId = items[0].id;
+        }
+        renderList();
+        renderReader();
+      });
+    });
+
+    // Manual Refresh preserving displayed emails
+    document.getElementById('refresh-btn').addEventListener('click', () => {
+      const bar = document.getElementById('refresh-bar');
+      const status = document.getElementById('sync-status');
+      bar.classList.remove('hidden');
+      status.textContent = 'Refreshing...';
+      setTimeout(() => {
+        bar.classList.add('hidden');
+        status.textContent = 'Synced just now';
+        showToast('Inbox up to date');
+      }, 700);
+    });
+
+    // Draggable Panel Resizer (preserving proportions)
+    (function initResizer() {
+      const resizer = document.getElementById('panel-resizer');
+      const listPanel = document.getElementById('list-panel');
+      const readPanel = document.getElementById('reading-panel');
+      const container = document.getElementById('workspace-split');
+      try {
+        const saved = localStorage.getItem('dotv_split_pct');
+        if (saved) {
+          const pct = parseFloat(saved);
+          if (pct >= 28 && pct <= 62) {
+            listPanel.style.flexBasis = pct + '%';
+            readPanel.style.flexBasis = (100 - pct) + '%';
+          }
+        }
+      } catch (e) {}
+
+      let dragging = false;
+      resizer.addEventListener('mousedown', () => { dragging = true; document.body.style.userSelect = 'none'; });
+      window.addEventListener('mousemove', (e) => {
+        if (!dragging) return;
+        const rect = container.getBoundingClientRect();
+        const pct = Math.min(62, Math.max(28, ((e.clientX - rect.left) / rect.width) * 100));
+        listPanel.style.flexBasis = pct.toFixed(1) + '%';
+        readPanel.style.flexBasis = (100 - pct).toFixed(1) + '%';
+        try { localStorage.setItem('dotv_split_pct', pct.toFixed(1)); } catch (err) {}
+      });
+      window.addEventListener('mouseup', () => { dragging = false; document.body.style.userSelect = ''; });
+    })();
+
+    // Keyboard Shortcuts (J, K, Enter, Esc, /, S)
+    document.addEventListener('keydown', (e) => {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+      const items = getFiltered();
+      const idx = items.findIndex(m => m.id === selectedId);
+      if (e.key === 'j' || e.key === 'J') {
+        const next = items[Math.min(items.length - 1, idx + 1)];
+        if (next) { selectedId = next.id; next.unread = false; renderList(); renderReader(); }
+      } else if (e.key === 'k' || e.key === 'K') {
+        const prev = items[Math.max(0, idx - 1)];
+        if (prev) { selectedId = prev.id; prev.unread = false; renderList(); renderReader(); }
+      } else if (e.key === 'Escape') {
+        selectedId = null; renderList(); renderReader();
+      } else if (e.key === '/') {
+        e.preventDefault();
+        window.location.href = '../search/Search.html';
+      } else if (e.key === 's' || e.key === 'S') {
+        const cur = items[idx];
+        if (cur) { cur.starred = !cur.starred; renderList(); renderReader(); showToast(cur.starred ? 'Added to Starred' : 'Removed from Starred'); }
+      }
+    });
+
+    renderList();
+    renderReader();
+  </script>
+
+
+</body></html>

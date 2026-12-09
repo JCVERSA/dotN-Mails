@@ -1,0 +1,283 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mobile Inbox — dotV Mails</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="570ac651acf06d82===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#D2BBFF',
+        'on-primary': '#3F008E',
+        'primary-container': '#7C3AED',
+        'on-primary-container': '#EDE0FF',
+        'secondary': '#C4A7FF',
+        'on-secondary': '#3B1E6F',
+        'secondary-container': '#523787',
+        'on-secondary-container': '#EADDFF',
+        'tertiary': '#FFB784',
+        'on-tertiary': '#4F2500',
+        'tertiary-container': '#A15100',
+        'on-tertiary-container': '#FFE0CD',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'error-container': '#93000A',
+        'on-error-container': '#FFDAD6',
+        'success': '#6EE7B7',
+        'on-success': '#064E3B',
+        'success-container': '#065F46',
+        'on-success-container': '#D1FAE5',
+        'warning': '#FCD34D',
+        'on-warning': '#451A03',
+        'background': '#15121B',
+        'on-background': '#E8DFEE',
+        'surface': '#15121B',
+        'surface-dim': '#100D16',
+        'surface-bright': '#3C3742',
+        'surface-container-lowest': '#100D16',
+        'surface-container-low': '#1D1A24',
+        'surface-container': '#221E28',
+        'surface-container-high': '#2C2833',
+        'surface-container-highest': '#37333E',
+        'on-surface': '#E8DFEE',
+        'surface-variant': '#4A4455',
+        'on-surface-variant': '#CCC3D8',
+        'outline': '#958DA1',
+        'outline-variant': '#4A4455',
+        'inverse-surface': '#E8DFEE',
+        'inverse-on-surface': '#332F39',
+        'inverse-primary': '#732EE4',
+        'shadow': '#000000',
+        'scrim': '#000000',
+        'acct-violet': '#A78BFA',
+        'acct-teal': '#5EEAD4',
+        'acct-amber': '#FCD34D',
+        'acct-rose': '#FDA4AF',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Jost"', 'sans-serif'],
+        'headline': ['"Jost"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['16px', { lineHeight: '22px', letterSpacing: '1.5px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'login-fade': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'login-fade': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'login-fade': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;family=Jost:wght@600;700&amp;family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-screen w-full flex flex-col bg-surface">
+    <!-- Mobile List View -->
+    <div id="mobile-list-view" class="flex-1 flex flex-col">
+      <header class="px-gutter-lg py-gutter-md bg-surface-container-low border-b border-outline-variant flex flex-col gap-gutter-sm sticky top-0 z-20">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-gutter-sm">
+            <svg width="24" height="16" viewBox="0 0 64 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M4 6H14C20.6274 6 25 10.3726 25 20C25 29.6274 20.6274 34 14 34H4V6Z" stroke="#E8DFEE" stroke-width="4" stroke-linejoin="round"></path>
+              <path d="M24 16L31.5 34L39 16" stroke="#D2BBFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path>
+              <path d="M40 34V6L50 22L60 6V34" stroke="#E8DFEE" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+            <h1 data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-on-surface">Inbox</h1>
+            <span class="px-gutter-sm py-0.5 rounded-full bg-primary-container text-on-primary-container font-body text-label-md tabular-nums">6</span>
+          </div>
+
+          <div class="flex items-center gap-gutter-xs">
+            <a href="../search/Search.html" aria-label="Search" class="w-11 h-11 rounded flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">search</span>
+            </a>
+            <button type="button" aria-label="Refresh" class="w-11 h-11 rounded flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">refresh</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-xs overflow-x-auto pb-0.5">
+          <span class="px-gutter-md py-gutter-xs rounded-full bg-secondary-container text-on-secondary-container font-body text-label-md whitespace-nowrap">Unified</span>
+          <span class="px-gutter-md py-gutter-xs rounded-full bg-surface-container text-on-surface-variant font-body text-label-md whitespace-nowrap">Work</span>
+          <span class="px-gutter-md py-gutter-xs rounded-full bg-surface-container text-on-surface-variant font-body text-label-md whitespace-nowrap">Dev</span>
+          <span class="px-gutter-md py-gutter-xs rounded-full bg-surface-container text-on-surface-variant font-body text-label-md whitespace-nowrap">Personal</span>
+        </div>
+      </header>
+
+      <ul class="flex-1 divide-y divide-outline-variant/40 pb-20">
+        <li>
+          <button type="button" data-open-mobile="m1" class="w-full text-left px-gutter-lg py-gutter-md bg-surface-container-low flex flex-col gap-gutter-xs active:bg-surface-container-high">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="w-2 h-2 rounded-full bg-primary"></span>
+                <span class="font-body text-title-md text-on-surface font-semibold">Linear Security</span>
+              </div>
+              <span class="font-body text-label-md text-primary tabular-nums">10:42 AM</span>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-body text-body-md text-on-surface font-semibold truncate">Your login verification code: 482910</span>
+              <span class="px-gutter-sm py-0.5 rounded-full bg-surface-container-highest text-on-surface-variant font-body text-label-sm shrink-0">Work</span>
+            </div>
+            <span class="font-body text-body-sm text-on-surface-variant line-clamp-1">Use this 6-digit single-use code to complete sign-in.</span>
+          </button>
+        </li>
+
+        <li>
+          <button type="button" data-open-mobile="m2" class="w-full text-left px-gutter-lg py-gutter-md bg-surface-container-low flex flex-col gap-gutter-xs active:bg-surface-container-high">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="w-2 h-2 rounded-full bg-primary"></span>
+                <span class="font-body text-title-md text-on-surface font-semibold">GitHub</span>
+              </div>
+              <span class="font-body text-label-md text-primary tabular-nums">10:18 AM</span>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-body text-body-md text-on-surface font-semibold truncate">[GitHub] Please verify your device</span>
+              <span class="px-gutter-sm py-0.5 rounded-full bg-surface-container-highest text-on-surface-variant font-body text-label-sm shrink-0">Dev</span>
+            </div>
+            <span class="font-body text-body-sm text-on-surface-variant line-clamp-1">Verification code: 739104 — New passkey sign-in initiated.</span>
+          </button>
+        </li>
+
+        <li>
+          <button type="button" data-open-mobile="m3" class="w-full text-left px-gutter-lg py-gutter-md bg-surface flex flex-col gap-gutter-xs active:bg-surface-container-high">
+            <div class="flex items-center justify-between">
+              <span class="font-body text-title-md text-on-surface-variant font-medium">Maya Patel</span>
+              <span class="font-body text-label-md text-outline tabular-nums">9:35 AM</span>
+            </div>
+            <span class="font-body text-body-md text-on-surface-variant truncate">Q4 Infrastructure Cost Review &amp; Server Spec</span>
+            <span class="font-body text-body-sm text-outline line-clamp-1">Attached the updated memory footprint numbers...</span>
+          </button>
+        </li>
+      </ul>
+
+      <!-- Bottom Touch Navigation -->
+      <nav aria-label="Mobile navigation" class="fixed bottom-0 inset-x-0 bg-surface-container-lowest border-t border-outline-variant px-gutter-md py-gutter-sm flex items-center justify-around z-20">
+        <a href="../inbox/Inbox.html" class="flex flex-col items-center gap-0.5 text-primary px-gutter-sm py-1">
+          <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;">inbox</span>
+          <span class="font-body text-label-sm">Inbox</span>
+        </a>
+        <a href="../starred/Starred.html" class="flex flex-col items-center gap-0.5 text-on-surface-variant px-gutter-sm py-1">
+          <span class="material-symbols-outlined text-title-lg">star</span>
+          <span class="font-body text-label-sm">Starred</span>
+        </a>
+        <a href="../accounts/Accounts.html" class="flex flex-col items-center gap-0.5 text-on-surface-variant px-gutter-sm py-1">
+          <span class="material-symbols-outlined text-title-lg">manage_accounts</span>
+          <span class="font-body text-label-sm">Accounts</span>
+        </a>
+        <a href="../settings/Settings.html" class="flex flex-col items-center gap-0.5 text-on-surface-variant px-gutter-sm py-1">
+          <span class="material-symbols-outlined text-title-lg">settings</span>
+          <span class="font-body text-label-sm">Settings</span>
+        </a>
+      </nav>
+    </div>
+
+    <!-- Separate Mobile Reading View with Explicit Back Button -->
+    <div id="mobile-read-view" class="hidden flex-1 flex-col bg-surface-container-low">
+      <header class="px-gutter-lg py-gutter-md border-b border-outline-variant flex items-center justify-between bg-surface-container-lowest sticky top-0 z-20">
+        <button type="button" id="mobile-back-btn" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded text-primary font-body text-label-lg">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+          <span>Inbox</span>
+        </button>
+        <button type="button" aria-label="Star message" class="w-11 h-11 rounded flex items-center justify-center text-warning">
+          <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+        </button>
+      </header>
+
+      <div class="p-gutter-lg flex flex-col gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <h2 class="font-headline text-headline-lg-mobile text-on-surface">Your login verification code: 482910</h2>
+          <span class="font-body text-body-sm text-on-surface-variant">Linear Security &lt;security@linear.app&gt; • 10:42 AM</span>
+        </div>
+
+        <div class="p-gutter-lg rounded-md bg-surface-container border border-primary/40 flex items-center justify-between gap-gutter-md">
+          <div class="flex flex-col">
+            <span class="font-body text-label-md text-primary">Verification code</span>
+            <span class="font-mono text-headline-lg-mobile text-on-surface tracking-widest tabular-nums">482910</span>
+          </div>
+          <button type="button" onclick="this.textContent=&#39;Copied!&#39;" class="px-gutter-lg py-gutter-sm rounded bg-primary-container text-on-primary-container font-body text-label-lg">
+            Copy code
+          </button>
+        </div>
+
+        <p class="font-body text-body-lg text-on-surface text-pretty">
+          A sign-in attempt was requested for your Linear workspace from Chrome on Linux. Enter the 6-digit verification code above to continue.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const listView = document.getElementById('mobile-list-view');
+    const readView = document.getElementById('mobile-read-view');
+    document.querySelectorAll('[data-open-mobile]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        listView.classList.add('hidden');
+        readView.classList.remove('hidden');
+        readView.classList.add('flex');
+      });
+    });
+    document.getElementById('mobile-back-btn').addEventListener('click', () => {
+      readView.classList.add('hidden');
+      readView.classList.remove('flex');
+      listView.classList.remove('hidden');
+    });
+  </script>
+
+
+</body></html>

@@ -1,0 +1,196 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign in — dotV Mails</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="570ac651acf06d82===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#D2BBFF',
+        'on-primary': '#3F008E',
+        'primary-container': '#7C3AED',
+        'on-primary-container': '#EDE0FF',
+        'secondary': '#C4A7FF',
+        'on-secondary': '#3B1E6F',
+        'secondary-container': '#523787',
+        'on-secondary-container': '#EADDFF',
+        'tertiary': '#FFB784',
+        'on-tertiary': '#4F2500',
+        'tertiary-container': '#A15100',
+        'on-tertiary-container': '#FFE0CD',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'error-container': '#93000A',
+        'on-error-container': '#FFDAD6',
+        'success': '#6EE7B7',
+        'on-success': '#064E3B',
+        'success-container': '#065F46',
+        'on-success-container': '#D1FAE5',
+        'warning': '#FCD34D',
+        'on-warning': '#451A03',
+        'background': '#15121B',
+        'on-background': '#E8DFEE',
+        'surface': '#15121B',
+        'surface-dim': '#100D16',
+        'surface-bright': '#3C3742',
+        'surface-container-lowest': '#100D16',
+        'surface-container-low': '#1D1A24',
+        'surface-container': '#221E28',
+        'surface-container-high': '#2C2833',
+        'surface-container-highest': '#37333E',
+        'on-surface': '#E8DFEE',
+        'surface-variant': '#4A4455',
+        'on-surface-variant': '#CCC3D8',
+        'outline': '#958DA1',
+        'outline-variant': '#4A4455',
+        'inverse-surface': '#E8DFEE',
+        'inverse-on-surface': '#332F39',
+        'inverse-primary': '#732EE4',
+        'shadow': '#000000',
+        'scrim': '#000000',
+        'acct-violet': '#A78BFA',
+        'acct-teal': '#5EEAD4',
+        'acct-amber': '#FCD34D',
+        'acct-rose': '#FDA4AF',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Jost"', 'sans-serif'],
+        'headline': ['"Jost"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['16px', { lineHeight: '22px', letterSpacing: '1.5px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'login-fade': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'login-fade': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'login-fade': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;family=Jost:wght@600;700&amp;family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    @keyframes loginFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-login-card {
+      animation: loginFadeIn 250ms cubic-bezier(0.2, 0, 0, 1) both;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .animate-login-card { animation: none; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+  <main class="relative min-h-screen w-full flex items-center justify-center p-gutter-lg overflow-hidden">
+    <!-- Subtly blurred photographic background -->
+    <img src="https://lh3.googleusercontent.com/aida/ALJJyrBZr_YLmoSrsTdyK8qchooazGHizkGPhGZOYOWNTEsLrZRS33z4S0-xGsWEVJdzl5VDZgKCaf04VDBigTj6eaapJTRtOXLasdQXPhPcUj33Q8ydm2odAEJ7_vp5iumL-E75mlLCVpmjlS8b5sKAZ7lV4ZJkkUVoSxhW5GeX3ah9t8Iu2XFesvn-ZhMS3GO60Z-qf2z1WvQqTfQuD8Ht8qA0ZdO-TQ3Ve_dWpBvPsezdcOOWE_6ysYM" alt aria-hidden="true" class="absolute inset-0 w-full h-full object-cover scale-105 blur-md opacity-70 pointer-events-none select-none" data-stitch-original-src="e15b306ab3c8a5e1===../../images/login_backdrop.jpg">
+    <!-- Dark overlay with subtle midnight purple tint -->
+    <div aria-hidden="true" class="absolute inset-0 bg-surface-dim/75"></div>
+
+    <!-- Translucent Glassmorphism Login Card -->
+    <section aria-labelledby="login-heading" class="animate-login-card relative z-10 w-full max-w-md rounded-lg bg-surface-container/75 backdrop-blur-xl border border-outline-variant/70 p-section shadow-2xl shadow-shadow/50 flex flex-col items-center text-center gap-gutter-xl">
+      <!-- Original DvM Monogram + dotV Mails Branding -->
+      <div class="flex flex-col items-center gap-gutter-md">
+        <div class="w-16 h-16 rounded-md bg-surface-container-high/80 border border-primary/30 flex items-center justify-center shadow-lg shadow-primary-container/20">
+          <svg width="42" height="28" viewBox="0 0 64 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <!-- Uppercase D -->
+            <path d="M4 6H14C20.6274 6 25 10.3726 25 20C25 29.6274 20.6274 34 14 34H4V6Z" stroke="#E8DFEE" stroke-width="3.2" stroke-linejoin="round"></path>
+            <!-- Integrated lowercase v -->
+            <path d="M24 16L31.5 34L39 16" stroke="#D2BBFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"></path>
+            <!-- Uppercase M -->
+            <path d="M40 34V6L50 22L60 6V34" stroke="#E8DFEE" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 id="login-heading" data-design-text-token="display-lg" class="font-headline text-display-lg text-on-surface tracking-tight">
+            dotV Mails
+          </h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty max-w-xs">
+            Fast, private Gmail reading for verification codes and essential messages.
+          </p>
+        </div>
+      </div>
+
+      <!-- Subtle divider -->
+      <div class="w-full h-px bg-outline-variant/50" aria-hidden="true"></div>
+
+      <!-- Single Google OAuth Action -->
+      <div class="w-full flex flex-col gap-gutter-md">
+        <a href="../loading/Loading.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="w-full inline-flex items-center justify-center gap-gutter-md px-gutter-xl py-gutter-md rounded bg-primary-container text-on-primary-container font-body font-medium hover:bg-primary hover:text-on-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary transition-colors duration-state-change shadow-md shadow-primary-container/25">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"></path>
+            <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"></path>
+            <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"></path>
+            <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"></path>
+          </svg>
+          <span data-design-text-token="label-lg">Continue with Google</span>
+        </a>
+
+        <div class="flex items-center justify-center gap-gutter-xs text-outline">
+          <span class="material-symbols-outlined text-body-md text-primary" aria-hidden="true">lock</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+            Read-only private session via Google OAuth
+          </span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+
+</body></html>

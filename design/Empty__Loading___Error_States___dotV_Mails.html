@@ -1,0 +1,237 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Empty, Loading &amp; Error States — dotV Mails</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="570ac651acf06d82===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#D2BBFF',
+        'on-primary': '#3F008E',
+        'primary-container': '#7C3AED',
+        'on-primary-container': '#EDE0FF',
+        'secondary': '#C4A7FF',
+        'on-secondary': '#3B1E6F',
+        'secondary-container': '#523787',
+        'on-secondary-container': '#EADDFF',
+        'tertiary': '#FFB784',
+        'on-tertiary': '#4F2500',
+        'tertiary-container': '#A15100',
+        'on-tertiary-container': '#FFE0CD',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'error-container': '#93000A',
+        'on-error-container': '#FFDAD6',
+        'success': '#6EE7B7',
+        'on-success': '#064E3B',
+        'success-container': '#065F46',
+        'on-success-container': '#D1FAE5',
+        'warning': '#FCD34D',
+        'on-warning': '#451A03',
+        'background': '#15121B',
+        'on-background': '#E8DFEE',
+        'surface': '#15121B',
+        'surface-dim': '#100D16',
+        'surface-bright': '#3C3742',
+        'surface-container-lowest': '#100D16',
+        'surface-container-low': '#1D1A24',
+        'surface-container': '#221E28',
+        'surface-container-high': '#2C2833',
+        'surface-container-highest': '#37333E',
+        'on-surface': '#E8DFEE',
+        'surface-variant': '#4A4455',
+        'on-surface-variant': '#CCC3D8',
+        'outline': '#958DA1',
+        'outline-variant': '#4A4455',
+        'inverse-surface': '#E8DFEE',
+        'inverse-on-surface': '#332F39',
+        'inverse-primary': '#732EE4',
+        'shadow': '#000000',
+        'scrim': '#000000',
+        'acct-violet': '#A78BFA',
+        'acct-teal': '#5EEAD4',
+        'acct-amber': '#FCD34D',
+        'acct-rose': '#FDA4AF',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Jost"', 'sans-serif'],
+        'headline': ['"Jost"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['16px', { lineHeight: '22px', letterSpacing: '1.5px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'login-fade': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'login-fade': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'login-fade': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;family=Jost:wght@600;700&amp;family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased p-section">
+  <div class="max-w-6xl mx-auto flex flex-col gap-section">
+    <header class="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-lg border-b border-outline-variant">
+      <div>
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Empty, loading &amp; error states</h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">All system feedback states in the Midnight Purple design language.</p>
+      </div>
+      <a href="../inbox/Inbox.html" class="px-gutter-lg py-gutter-sm rounded bg-primary-container text-on-primary-container font-body text-label-lg">Back to Inbox</a>
+    </header>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg">
+      <!-- 1. Empty Inbox -->
+      <section class="p-gutter-xl rounded-lg bg-surface-container-low border border-outline-variant flex flex-col items-center text-center gap-gutter-md">
+        <span class="material-symbols-outlined text-display-lg text-primary" aria-hidden="true">inbox</span>
+        <h2 class="font-body text-title-lg text-on-surface">Inbox is clear</h2>
+        <p class="font-body text-body-md text-on-surface-variant">No incoming messages across your connected Gmail accounts.</p>
+        <button type="button" class="px-gutter-lg py-gutter-sm rounded bg-surface-container-high border border-outline-variant text-on-surface font-body text-label-md">Refresh inbox</button>
+      </section>
+
+      <!-- 2. No Search Results -->
+      <section class="p-gutter-xl rounded-lg bg-surface-container-low border border-outline-variant flex flex-col items-center text-center gap-gutter-md">
+        <span class="material-symbols-outlined text-display-lg text-outline" aria-hidden="true">search_off</span>
+        <h2 class="font-body text-title-lg text-on-surface">No search results</h2>
+        <p class="font-body text-body-md text-on-surface-variant">Try another sender address, subject keyword, or switch to Unified Inbox.</p>
+        <button type="button" class="px-gutter-lg py-gutter-sm rounded bg-surface-container-high border border-outline-variant text-on-surface font-body text-label-md">Clear search</button>
+      </section>
+
+      <!-- 3. No Starred Messages -->
+      <section class="p-gutter-xl rounded-lg bg-surface-container-low border border-outline-variant flex flex-col items-center text-center gap-gutter-md">
+        <span class="material-symbols-outlined text-display-lg text-outline" aria-hidden="true">star_outline</span>
+        <h2 class="font-body text-title-lg text-on-surface">No starred messages</h2>
+        <p class="font-body text-body-md text-on-surface-variant">Star verification codes or important emails to keep them handy.</p>
+        <a href="../inbox/Inbox.html" class="px-gutter-lg py-gutter-sm rounded bg-surface-container-high border border-outline-variant text-on-surface font-body text-label-md">Browse inbox</a>
+      </section>
+
+      <!-- 4. No Connected Accounts -->
+      <section class="p-gutter-xl rounded-lg bg-surface-container-low border border-outline-variant flex flex-col items-center text-center gap-gutter-md">
+        <span class="material-symbols-outlined text-display-lg text-primary" aria-hidden="true">no_accounts</span>
+        <h2 class="font-body text-title-lg text-on-surface">No connected Gmail accounts</h2>
+        <p class="font-body text-body-md text-on-surface-variant">Add a Gmail account via Google OAuth to start reading messages.</p>
+        <a href="../accounts/Accounts.html" class="px-gutter-lg py-gutter-sm rounded bg-primary-container text-on-primary-container font-body text-label-md">Add Gmail account</a>
+      </section>
+
+      <!-- 5. Loading Messages -->
+      <section class="p-gutter-xl rounded-lg bg-surface-container-low border border-outline-variant flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h2 class="font-body text-title-md text-on-surface">Loading messages</h2>
+          <span class="font-body text-label-sm text-primary">Fetching...</span>
+        </div>
+        <div class="flex flex-col gap-gutter-sm">
+          <div class="p-gutter-md rounded bg-surface-container flex flex-col gap-gutter-xs">
+            <div class="h-3.5 w-1/3 rounded bg-surface-container-highest"></div>
+            <div class="h-3 w-4/5 rounded bg-surface-container-high"></div>
+          </div>
+          <div class="p-gutter-md rounded bg-surface-container flex flex-col gap-gutter-xs">
+            <div class="h-3.5 w-2/5 rounded bg-surface-container-highest"></div>
+            <div class="h-3 w-3/4 rounded bg-surface-container-high"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Refreshing Messages (Preserved Content) -->
+      <section class="p-gutter-xl rounded-lg bg-surface-container-low border border-outline-variant flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h2 class="font-body text-title-md text-on-surface">Refreshing messages</h2>
+          <span class="font-body text-label-sm text-primary">Syncing...</span>
+        </div>
+        <div class="h-0.5 w-full bg-surface-container-highest overflow-hidden">
+          <div class="h-full w-1/2 bg-primary"></div>
+        </div>
+        <div class="p-gutter-md rounded bg-surface-container border border-outline-variant flex flex-col gap-gutter-xs">
+          <span class="font-body text-title-md text-on-surface">Linear Security</span>
+          <span class="font-body text-body-sm text-on-surface-variant">Displayed emails remain readable while syncing.</span>
+        </div>
+      </section>
+
+      <!-- 7. Gmail Account Connection Error -->
+      <section class="p-gutter-xl rounded-lg bg-error-container/30 border border-error/50 flex flex-col items-start gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm text-error">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">cloud_off</span>
+          <h2 class="font-body text-title-lg text-on-surface">Gmail connection error</h2>
+        </div>
+        <p class="font-body text-body-md text-on-surface-variant">Could not reach Gmail API for alex.dev.alerts@gmail.com.</p>
+        <button type="button" class="px-gutter-lg py-gutter-sm rounded bg-error text-on-error font-body text-label-md">Retry connection</button>
+      </section>
+
+      <!-- 8. Expired Authentication Session -->
+      <section class="p-gutter-xl rounded-lg bg-error-container/30 border border-error/50 flex flex-col items-start gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm text-warning">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">lock_clock</span>
+          <h2 class="font-body text-title-lg text-on-surface">Session expired</h2>
+        </div>
+        <p class="font-body text-body-md text-on-surface-variant">Your Google OAuth token expired for alex.personal.mail@gmail.com.</p>
+        <a href="../login/Login.html" class="px-gutter-lg py-gutter-sm rounded bg-primary-container text-on-primary-container font-body text-label-md">Sign in again</a>
+      </section>
+
+      <!-- 9. Network Connection Error -->
+      <section class="p-gutter-xl rounded-lg bg-surface-container-low border border-outline-variant flex flex-col items-start gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm text-error">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">wifi_off</span>
+          <h2 class="font-body text-title-lg text-on-surface">Network offline</h2>
+        </div>
+        <p class="font-body text-body-md text-on-surface-variant">Showing cached messages. Reconnect to fetch new emails.</p>
+        <button type="button" class="px-gutter-lg py-gutter-sm rounded bg-surface-container-high border border-outline-variant text-on-surface font-body text-label-md">Check connection</button>
+      </section>
+    </div>
+  </div>
+
+
+</body></html>

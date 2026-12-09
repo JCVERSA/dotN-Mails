@@ -1,0 +1,363 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings — dotV Mails</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="570ac651acf06d82===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#D2BBFF',
+        'on-primary': '#3F008E',
+        'primary-container': '#7C3AED',
+        'on-primary-container': '#EDE0FF',
+        'secondary': '#C4A7FF',
+        'on-secondary': '#3B1E6F',
+        'secondary-container': '#523787',
+        'on-secondary-container': '#EADDFF',
+        'tertiary': '#FFB784',
+        'on-tertiary': '#4F2500',
+        'tertiary-container': '#A15100',
+        'on-tertiary-container': '#FFE0CD',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'error-container': '#93000A',
+        'on-error-container': '#FFDAD6',
+        'success': '#6EE7B7',
+        'on-success': '#064E3B',
+        'success-container': '#065F46',
+        'on-success-container': '#D1FAE5',
+        'warning': '#FCD34D',
+        'on-warning': '#451A03',
+        'background': '#15121B',
+        'on-background': '#E8DFEE',
+        'surface': '#15121B',
+        'surface-dim': '#100D16',
+        'surface-bright': '#3C3742',
+        'surface-container-lowest': '#100D16',
+        'surface-container-low': '#1D1A24',
+        'surface-container': '#221E28',
+        'surface-container-high': '#2C2833',
+        'surface-container-highest': '#37333E',
+        'on-surface': '#E8DFEE',
+        'surface-variant': '#4A4455',
+        'on-surface-variant': '#CCC3D8',
+        'outline': '#958DA1',
+        'outline-variant': '#4A4455',
+        'inverse-surface': '#E8DFEE',
+        'inverse-on-surface': '#332F39',
+        'inverse-primary': '#732EE4',
+        'shadow': '#000000',
+        'scrim': '#000000',
+        'acct-violet': '#A78BFA',
+        'acct-teal': '#5EEAD4',
+        'acct-amber': '#FCD34D',
+        'acct-rose': '#FDA4AF',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Jost"', 'sans-serif'],
+        'headline': ['"Jost"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['16px', { lineHeight: '22px', letterSpacing: '1.5px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'login-fade': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'login-fade': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'login-fade': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;family=Jost:wght@600;700&amp;family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .nav-tooltip { opacity: 0; pointer-events: none; transition: opacity 100ms ease-out; }
+    .nav-item:hover .nav-tooltip, .nav-item:focus-visible .nav-tooltip { opacity: 1; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-screen w-full flex bg-surface">
+    <!-- Narrow Icon-Only Navigation Sidebar -->
+    <aside aria-label="Primary navigation" class="min-h-screen w-16 shrink-0 bg-surface-container-lowest border-r border-outline-variant flex flex-col items-center justify-between py-gutter-lg z-20">
+      <div class="flex flex-col items-center gap-gutter-xl">
+        <a href="../login/Login.html" aria-label="dotV Mails" class="w-10 h-10 rounded-md bg-surface-container flex items-center justify-center border border-outline-variant hover:border-primary transition-colors duration-state-change">
+          <svg width="26" height="18" viewBox="0 0 64 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M4 6H14C20.6274 6 25 10.3726 25 20C25 29.6274 20.6274 34 14 34H4V6Z" stroke="#E8DFEE" stroke-width="3.6" stroke-linejoin="round"></path>
+            <path d="M24 16L31.5 34L39 16" stroke="#D2BBFF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="M40 34V6L50 22L60 6V34" stroke="#E8DFEE" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </a>
+
+        <nav class="flex flex-col items-center gap-gutter-sm">
+          <a href="../inbox/Inbox.html" aria-label="Inbox" class="nav-item relative w-11 h-11 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">inbox</span>
+            <span class="nav-tooltip absolute left-14 px-gutter-sm py-gutter-xs rounded bg-surface-container-highest text-on-surface font-body text-label-md whitespace-nowrap border border-outline-variant shadow-md">Inbox</span>
+          </a>
+          <a href="../starred/Starred.html" aria-label="Starred" class="nav-item relative w-11 h-11 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">star</span>
+            <span class="nav-tooltip absolute left-14 px-gutter-sm py-gutter-xs rounded bg-surface-container-highest text-on-surface font-body text-label-md whitespace-nowrap border border-outline-variant shadow-md">Starred</span>
+          </a>
+          <a href="../search/Search.html" aria-label="Search" class="nav-item relative w-11 h-11 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">search</span>
+            <span class="nav-tooltip absolute left-14 px-gutter-sm py-gutter-xs rounded bg-surface-container-highest text-on-surface font-body text-label-md whitespace-nowrap border border-outline-variant shadow-md">Search</span>
+          </a>
+          <a href="../accounts/Accounts.html" aria-label="Accounts" class="nav-item relative w-11 h-11 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">manage_accounts</span>
+            <span class="nav-tooltip absolute left-14 px-gutter-sm py-gutter-xs rounded bg-surface-container-highest text-on-surface font-body text-label-md whitespace-nowrap border border-outline-variant shadow-md">Accounts</span>
+          </a>
+          <a href="../settings/Settings.html" aria-current="page" aria-label="Settings" class="nav-item relative w-11 h-11 rounded bg-secondary-container text-on-secondary-container flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">settings</span>
+            <span class="nav-tooltip absolute left-14 px-gutter-sm py-gutter-xs rounded bg-surface-container-highest text-on-surface font-body text-label-md whitespace-nowrap border border-outline-variant shadow-md">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="flex flex-col items-center gap-gutter-sm">
+        <a href="../login/Login.html" aria-label="Lock session" class="nav-item relative w-10 h-10 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface flex items-center justify-center transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">lock</span>
+          <span class="nav-tooltip absolute left-14 px-gutter-sm py-gutter-xs rounded bg-surface-container-highest text-on-surface font-body text-label-md whitespace-nowrap border border-outline-variant shadow-md">Lock app</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Settings Content -->
+    <main class="flex-1 bg-surface p-section overflow-y-auto">
+      <div class="max-w-4xl mx-auto flex flex-col gap-section">
+        <header class="pb-gutter-lg border-b border-outline-variant flex items-center justify-between gap-gutter-md">
+          <div>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Settings</h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Appearance, notifications, inbox behavior, privacy lock, and keyboard shortcuts.</p>
+          </div>
+          <a href="../inbox/Inbox.html" class="px-gutter-lg py-gutter-sm rounded bg-surface-container-high border border-outline-variant text-on-surface font-body text-label-lg hover:bg-surface-container-highest">Back to Inbox</a>
+        </header>
+
+        <!-- 1. Appearance -->
+        <section aria-labelledby="sec-appearance" class="p-gutter-xl rounded-lg bg-surface-container-low border border-outline-variant flex flex-col gap-gutter-lg">
+          <h2 id="sec-appearance" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Appearance</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+            <button type="button" data-theme-preview="Midnight Purple" class="theme-card p-gutter-md rounded-md bg-surface-container border-2 border-primary text-left flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-body text-title-md text-on-surface">Midnight Purple</span>
+                <span class="px-gutter-sm py-0.5 rounded-full bg-primary-container text-on-primary-container font-body text-label-sm">Default</span>
+              </div>
+              <span class="font-body text-body-sm text-on-surface-variant">Deep plum surfaces with violet accents</span>
+            </button>
+            <button type="button" data-theme-preview="Obsidian Slate" class="theme-card p-gutter-md rounded-md bg-surface-container border border-outline-variant hover:border-primary text-left flex flex-col gap-gutter-xs">
+              <span class="font-body text-title-md text-on-surface">Obsidian Slate</span>
+              <span class="font-body text-body-sm text-on-surface-variant">Neutral charcoal with cool silver</span>
+            </button>
+            <button type="button" data-theme-preview="Deep Indigo" class="theme-card p-gutter-md rounded-md bg-surface-container border border-outline-variant hover:border-primary text-left flex flex-col gap-gutter-xs">
+              <span class="font-body text-title-md text-on-surface">Deep Indigo</span>
+              <span class="font-body text-body-sm text-on-surface-variant">Night navy with electric indigo</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- 2. Notifications -->
+        <section aria-labelledby="sec-notifications" class="p-gutter-xl rounded-lg bg-surface-container-low border border-outline-variant flex flex-col gap-gutter-lg">
+          <h2 id="sec-notifications" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Notifications</h2>
+
+          <div class="flex flex-col gap-gutter-md">
+            <label class="flex items-center justify-between gap-gutter-md cursor-pointer">
+              <div>
+                <span class="font-body text-title-md text-on-surface block">In-app notifications</span>
+                <span class="font-body text-body-sm text-on-surface-variant">Show compact toast alerts for new verification codes</span>
+              </div>
+              <input type="checkbox" checked class="w-5 h-5 rounded bg-surface-container border-outline-variant text-primary-container focus:ring-primary">
+            </label>
+
+            <label class="flex items-center justify-between gap-gutter-md cursor-pointer">
+              <div>
+                <span class="font-body text-title-md text-on-surface block">Browser notifications</span>
+                <span class="font-body text-body-sm text-on-surface-variant">Deliver desktop alerts when dotV Mails is in a background tab</span>
+              </div>
+              <input type="checkbox" checked class="w-5 h-5 rounded bg-surface-container border-outline-variant text-primary-container focus:ring-primary">
+            </label>
+          </div>
+
+          <!-- Per-Account Notification Toggles -->
+          <div class="pt-gutter-md border-t border-outline-variant flex flex-col gap-gutter-sm">
+            <span class="font-body text-label-md text-on-surface-variant">Per-account notifications</span>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm">
+              <label class="p-gutter-md rounded bg-surface-container border border-outline-variant flex items-center justify-between">
+                <span class="inline-flex items-center gap-1.5 font-body text-body-md text-on-surface"><span class="w-2 h-2 rounded-full bg-acct-violet"></span>Work Primary</span>
+                <input type="checkbox" checked class="w-4 h-4 rounded bg-surface-container-high border-outline-variant text-primary-container focus:ring-primary">
+              </label>
+              <label class="p-gutter-md rounded bg-surface-container border border-outline-variant flex items-center justify-between">
+                <span class="inline-flex items-center gap-1.5 font-body text-body-md text-on-surface"><span class="w-2 h-2 rounded-full bg-acct-teal"></span>Dev &amp; Auth</span>
+                <input type="checkbox" checked class="w-4 h-4 rounded bg-surface-container-high border-outline-variant text-primary-container focus:ring-primary">
+              </label>
+              <label class="p-gutter-md rounded bg-surface-container border border-outline-variant flex items-center justify-between">
+                <span class="inline-flex items-center gap-1.5 font-body text-body-md text-on-surface"><span class="w-2 h-2 rounded-full bg-acct-amber"></span>Personal</span>
+                <input type="checkbox" class="w-4 h-4 rounded bg-surface-container-high border-outline-variant text-primary-container focus:ring-primary">
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Inbox & Optional Gmail Categories -->
+        <section aria-labelledby="sec-inbox" class="p-gutter-xl rounded-lg bg-surface-container-low border border-outline-variant flex flex-col gap-gutter-lg">
+          <div class="flex items-center justify-between gap-gutter-md">
+            <div>
+              <h2 id="sec-inbox" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Inbox &amp; optional categories</h2>
+              <p class="font-body text-body-sm text-on-surface-variant">By default, dotV Mails displays a single chronological inbox.</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-sm">
+            <label class="p-gutter-md rounded bg-surface-container border border-outline-variant flex items-center justify-between">
+              <span class="font-body text-body-md text-on-surface">Primary</span>
+              <input type="checkbox" checked class="w-4 h-4 rounded bg-surface-container-high border-outline-variant text-primary-container focus:ring-primary">
+            </label>
+            <label class="p-gutter-md rounded bg-surface-container border border-outline-variant flex items-center justify-between">
+              <span class="font-body text-body-md text-on-surface">Updates</span>
+              <input type="checkbox" class="w-4 h-4 rounded bg-surface-container-high border-outline-variant text-primary-container focus:ring-primary">
+            </label>
+            <label class="p-gutter-md rounded bg-surface-container border border-outline-variant flex items-center justify-between">
+              <span class="font-body text-body-md text-on-surface">Social</span>
+              <input type="checkbox" class="w-4 h-4 rounded bg-surface-container-high border-outline-variant text-primary-container focus:ring-primary">
+            </label>
+            <label class="p-gutter-md rounded bg-surface-container border border-outline-variant flex items-center justify-between">
+              <span class="font-body text-body-md text-on-surface">Promotions</span>
+              <input type="checkbox" class="w-4 h-4 rounded bg-surface-container-high border-outline-variant text-primary-container focus:ring-primary">
+            </label>
+          </div>
+        </section>
+
+        <!-- 4. Privacy & Security -->
+        <section aria-labelledby="sec-privacy" class="p-gutter-xl rounded-lg bg-surface-container-low border border-outline-variant flex flex-col gap-gutter-lg">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <h2 id="sec-privacy" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Privacy &amp; security</h2>
+            <a href="../login/Login.html" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-surface-container-high border border-outline-variant text-on-surface font-body text-label-md hover:border-primary">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">lock</span>
+              <span>Lock now</span>
+            </a>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-lg">
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-body text-label-md text-on-surface-variant">Auto-lock after inactivity</span>
+              <select class="px-gutter-md py-gutter-sm rounded bg-surface-container border border-outline-variant text-on-surface font-body text-body-md">
+                <option value="15" selected>15 minutes (Default)</option>
+                <option value="5">5 minutes</option>
+                <option value="30">30 minutes</option>
+                <option value="0">Disable automatic locking</option>
+              </select>
+            </label>
+
+            <label class="flex items-center justify-between gap-gutter-md p-gutter-md rounded bg-surface-container border border-outline-variant cursor-pointer">
+              <div>
+                <span class="font-body text-title-md text-on-surface block">Remember me session</span>
+                <span class="font-body text-body-sm text-on-surface-variant">Keep encrypted session token across restarts</span>
+              </div>
+              <input type="checkbox" checked class="w-5 h-5 rounded bg-surface-container-high border-outline-variant text-primary-container focus:ring-primary">
+            </label>
+          </div>
+        </section>
+
+        <!-- 5. Keyboard Shortcuts -->
+        <section aria-labelledby="sec-shortcuts" class="p-gutter-xl rounded-lg bg-surface-container-low border border-outline-variant flex flex-col gap-gutter-md">
+          <h2 id="sec-shortcuts" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Keyboard shortcuts</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-gutter-sm">
+            <div class="p-gutter-md rounded bg-surface-container flex items-center justify-between">
+              <span class="font-body text-body-md text-on-surface-variant">Next email</span>
+              <kbd class="px-gutter-sm py-0.5 rounded-sm bg-surface-container-highest border border-outline-variant font-mono text-mono-sm text-primary">J</kbd>
+            </div>
+            <div class="p-gutter-md rounded bg-surface-container flex items-center justify-between">
+              <span class="font-body text-body-md text-on-surface-variant">Previous email</span>
+              <kbd class="px-gutter-sm py-0.5 rounded-sm bg-surface-container-highest border border-outline-variant font-mono text-mono-sm text-primary">K</kbd>
+            </div>
+            <div class="p-gutter-md rounded bg-surface-container flex items-center justify-between">
+              <span class="font-body text-body-md text-on-surface-variant">Open selected</span>
+              <kbd class="px-gutter-sm py-0.5 rounded-sm bg-surface-container-highest border border-outline-variant font-mono text-mono-sm text-primary">Enter</kbd>
+            </div>
+            <div class="p-gutter-md rounded bg-surface-container flex items-center justify-between">
+              <span class="font-body text-body-md text-on-surface-variant">Close email</span>
+              <kbd class="px-gutter-sm py-0.5 rounded-sm bg-surface-container-highest border border-outline-variant font-mono text-mono-sm text-primary">Esc</kbd>
+            </div>
+            <div class="p-gutter-md rounded bg-surface-container flex items-center justify-between">
+              <span class="font-body text-body-md text-on-surface-variant">Focus search</span>
+              <kbd class="px-gutter-sm py-0.5 rounded-sm bg-surface-container-highest border border-outline-variant font-mono text-mono-sm text-primary">/</kbd>
+            </div>
+            <div class="p-gutter-md rounded bg-surface-container flex items-center justify-between">
+              <span class="font-body text-body-md text-on-surface-variant">Star / unstar</span>
+              <kbd class="px-gutter-sm py-0.5 rounded-sm bg-surface-container-highest border border-outline-variant font-mono text-mono-sm text-primary">S</kbd>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. About -->
+        <section aria-labelledby="sec-about" class="p-gutter-xl rounded-lg bg-surface-container-low border border-outline-variant flex items-center justify-between gap-gutter-lg flex-wrap">
+          <div class="flex items-center gap-gutter-md">
+            <div class="w-12 h-12 rounded-md bg-surface-container border border-outline-variant flex items-center justify-center">
+              <svg width="32" height="20" viewBox="0 0 64 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M4 6H14C20.6274 6 25 10.3726 25 20C25 29.6274 20.6274 34 14 34H4V6Z" stroke="#E8DFEE" stroke-width="3.6" stroke-linejoin="round"></path>
+                <path d="M24 16L31.5 34L39 16" stroke="#D2BBFF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"></path>
+                <path d="M40 34V6L50 22L60 6V34" stroke="#E8DFEE" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+            </div>
+            <div>
+              <h2 id="sec-about" data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">dotV Mails</h2>
+              <p class="font-body text-body-sm text-on-surface-variant">Lightweight, private multi-account Gmail reader for speed and verification codes.</p>
+            </div>
+          </div>
+          <span class="px-gutter-md py-gutter-xs rounded-full bg-surface-container-high text-on-surface-variant font-mono text-mono-sm">v1.4.2</span>
+        </section>
+      </div>
+    </main>
+  </div>
+
+
+</body></html>

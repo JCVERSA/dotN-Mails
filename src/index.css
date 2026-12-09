@@ -1,0 +1,644 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: var(--theme-primary, #A78BFA);
+  --color-on-primary: var(--theme-on-primary, #0B0912);
+  --color-primary-container: var(--theme-primary-container, #7C3AED);
+  --color-on-primary-container: var(--theme-on-primary-container, #F4F0FA);
+  --color-accent: var(--theme-accent, #8B5CF6);
+  --color-accent-hover: var(--theme-accent-hover, #A78BFA);
+  --color-accent-soft: var(--theme-accent-soft, #6D28D9);
+  --color-secondary: var(--theme-secondary, #A78BFA);
+  --color-on-secondary: var(--theme-on-secondary, #0B0912);
+  --color-secondary-container: var(--theme-secondary-container, #241A35);
+  --color-on-secondary-container: var(--theme-on-secondary-container, #F4F0FA);
+  --color-tertiary: #FFB784;
+  --color-on-tertiary: #4F2500;
+  --color-tertiary-container: #A15100;
+  --color-on-tertiary-container: #FFE0CD;
+  --color-error: #F87171;
+  --color-on-error: #2D0609;
+  --color-error-container: #5B1620;
+  --color-on-error-container: #FEE2E2;
+  --color-success: #4ADE80;
+  --color-on-success: #052E16;
+  --color-success-container: #144329;
+  --color-on-success-container: #DCFCE7;
+  --color-warning: #FBBF24;
+  --color-on-warning: #291802;
+  --color-background: var(--theme-background, #0B0912);
+  --color-on-background: var(--theme-on-surface, #F4F0FA);
+  --color-surface: var(--theme-surface, #15111F);
+  --color-surface-dim: var(--theme-surface-dim, #0B0912);
+  --color-surface-bright: var(--theme-surface-bright, #2C2140);
+  --color-surface-container-lowest: var(--theme-surface-container-lowest, #100D18);
+  --color-surface-container-low: var(--theme-surface-container-low, #120E1B);
+  --color-surface-container: var(--theme-surface-container, #1C1728);
+  --color-surface-container-high: var(--theme-surface-container-high, #241A35);
+  --color-surface-container-highest: var(--theme-surface-container-highest, #2C2140);
+  --color-on-surface: var(--theme-on-surface, #F4F0FA);
+  --color-surface-variant: var(--theme-outline-variant, #30263D);
+  --color-on-surface-variant: var(--theme-on-surface-variant, #A49AAD);
+  --color-outline: var(--theme-outline, #887F94);
+  --color-outline-variant: var(--theme-outline-variant, #30263D);
+  --color-inverse-surface: #F4F0FA;
+  --color-inverse-on-surface: #15111F;
+  --color-inverse-primary: #6D28D9;
+  --color-shadow: #050408;
+  --color-scrim: #050408;
+  --color-acct-violet: #8B5CF6;
+  --color-acct-teal: #2DD4BF;
+  --color-acct-amber: #FBBF24;
+  --color-acct-rose: #FB7185;
+
+  --radius-sm: 6px;
+  --radius-DEFAULT: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 12px;
+  --spacing-gutter-lg: 16px;
+  --spacing-gutter-xl: 24px;
+  --spacing-section: 32px;
+  --spacing-page-margin: 20px;
+
+  --font-display: "Geist", "Inter", system-ui, -apple-system, sans-serif;
+  --font-headline: "Geist", "Inter", system-ui, -apple-system, sans-serif;
+  --font-title: "Geist", "Inter", system-ui, -apple-system, sans-serif;
+  --font-body: "Geist", "Inter", system-ui, -apple-system, sans-serif;
+  --font-label: "Geist", "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --text-display-lg: 36px;
+  --text-display-lg--line-height: 42px;
+  --text-display-lg--letter-spacing: -0.025em;
+  --text-display-lg--font-weight: 700;
+
+  --text-display-lg-mobile: 28px;
+  --text-display-lg-mobile--line-height: 34px;
+  --text-display-lg-mobile--letter-spacing: -0.02em;
+  --text-display-lg-mobile--font-weight: 700;
+
+  --text-headline-lg: 26px;
+  --text-headline-lg--line-height: 32px;
+  --text-headline-lg--letter-spacing: -0.02em;
+  --text-headline-lg--font-weight: 600;
+
+  --text-headline-lg-mobile: 21px;
+  --text-headline-lg-mobile--line-height: 28px;
+  --text-headline-lg-mobile--letter-spacing: -0.015em;
+  --text-headline-lg-mobile--font-weight: 600;
+
+  --text-headline-md: 20px;
+  --text-headline-md--line-height: 26px;
+  --text-headline-md--letter-spacing: -0.015em;
+  --text-headline-md--font-weight: 600;
+
+  --text-title-lg: 17px;
+  --text-title-lg--line-height: 24px;
+  --text-title-lg--letter-spacing: -0.01em;
+  --text-title-lg--font-weight: 600;
+
+  --text-title-md: 14px;
+  --text-title-md--line-height: 20px;
+  --text-title-md--letter-spacing: 0px;
+  --text-title-md--font-weight: 600;
+
+  --text-body-lg: 15px;
+  --text-body-lg--line-height: 25px;
+  --text-body-lg--letter-spacing: 0.004em;
+  --text-body-lg--font-weight: 400;
+
+  --text-body-md: 14px;
+  --text-body-md--line-height: 21px;
+  --text-body-md--letter-spacing: 0.004em;
+  --text-body-md--font-weight: 400;
+
+  --text-body-sm: 12.5px;
+  --text-body-sm--line-height: 18px;
+  --text-body-sm--letter-spacing: 0.008em;
+  --text-body-sm--font-weight: 400;
+
+  --text-label-lg: 14px;
+  --text-label-lg--line-height: 20px;
+  --text-label-lg--letter-spacing: 0.004em;
+  --text-label-lg--font-weight: 500;
+
+  --text-label-md: 12px;
+  --text-label-md--line-height: 16px;
+  --text-label-md--letter-spacing: 0.01em;
+  --text-label-md--font-weight: 500;
+
+  --text-label-sm: 11.5px;
+  --text-label-sm--line-height: 15px;
+  --text-label-sm--letter-spacing: 0.012em;
+  --text-label-sm--font-weight: 500;
+
+  --text-mono-md: 16px;
+  --text-mono-md--line-height: 22px;
+  --text-mono-md--letter-spacing: 0.08em;
+  --text-mono-md--font-weight: 600;
+
+  --text-mono-sm: 12px;
+  --text-mono-sm--line-height: 16px;
+  --text-mono-sm--letter-spacing: 0.01em;
+  --text-mono-sm--font-weight: 500;
+
+  --duration-fast: 140ms;
+  --duration-standard: 180ms;
+  --duration-medium: 220ms;
+  --duration-page: 240ms;
+  --duration-state-change: 140ms;
+  --duration-surface-enter: 180ms;
+  --duration-login-fade: 240ms;
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root[data-theme="obsidian-slate"] {
+  --theme-primary: #CBD5E1;
+  --theme-on-primary: #0B0D11;
+  --theme-primary-container: #475569;
+  --theme-on-primary-container: #F8FAFC;
+  --theme-accent: #64748B;
+  --theme-accent-hover: #94A3B8;
+  --theme-accent-soft: #334155;
+  --theme-secondary: #94A3B8;
+  --theme-on-secondary: #0F172A;
+  --theme-secondary-container: #222834;
+  --theme-on-secondary-container: #F1F5F9;
+  --theme-background: #0B0D11;
+  --theme-surface: #13161D;
+  --theme-surface-dim: #0B0D11;
+  --theme-surface-bright: #2B313E;
+  --theme-surface-container-lowest: #0E1016;
+  --theme-surface-container-low: #10131A;
+  --theme-surface-container: #1A1E27;
+  --theme-surface-container-high: #222834;
+  --theme-surface-container-highest: #2B313E;
+  --theme-on-surface: #F1F5F9;
+  --theme-on-surface-variant: #9BA6B8;
+  --theme-outline: #7A8699;
+  --theme-outline-variant: #2A3140;
+}
+
+:root[data-theme="deep-indigo"] {
+  --theme-primary: #A5B4FC;
+  --theme-on-primary: #090D1C;
+  --theme-primary-container: #4F46E5;
+  --theme-on-primary-container: #EEF2FF;
+  --theme-accent: #6366F1;
+  --theme-accent-hover: #818CF8;
+  --theme-accent-soft: #4338CA;
+  --theme-secondary: #818CF8;
+  --theme-on-secondary: #0F1429;
+  --theme-secondary-container: #1E2448;
+  --theme-on-secondary-container: #EEF2FF;
+  --theme-background: #080C1A;
+  --theme-surface: #10162D;
+  --theme-surface-dim: #080C1A;
+  --theme-surface-bright: #263059;
+  --theme-surface-container-lowest: #0B1022;
+  --theme-surface-container-low: #0D1326;
+  --theme-surface-container: #171E3A;
+  --theme-surface-container-high: #1E2448;
+  --theme-surface-container-highest: #263059;
+  --theme-on-surface: #EEF2FF;
+  --theme-on-surface-variant: #A0ACD6;
+  --theme-outline: #7D89B5;
+  --theme-outline-variant: #29345E;
+}
+
+.nav-tooltip {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nav-item:hover .nav-tooltip,
+.nav-item:focus-visible .nav-tooltip {
+  opacity: 1;
+}
+
+/* Subtle dark scrollbar matching Midnight Purple surfaces */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--theme-outline-variant, #30263D) transparent;
+}
+
+@keyframes loginFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-login-card {
+  animation: loginFadeIn 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes logoPulse {
+  0%, 100% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.02);
+  }
+}
+
+.animate-monogram {
+  animation: logoPulse 2.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+@keyframes progressSlide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+.animate-bar {
+  animation: progressSlide 1.3s cubic-bezier(0.2, 0, 0, 1) infinite;
+}
+
+/* ============================================================================
+ * Scoped Uiverse-inspired animations for dotV Mails (dvm-* namespace)
+ * ============================================================================ */
+
+/* Component 1: Nine-box loader (Nawsome/blue-dragon-70) */
+@keyframes dvmNineBoxPulse {
+  0%, 100% {
+    transform: scale(1) translateY(0);
+    opacity: 0.45;
+  }
+  35% {
+    transform: scale(1.16) translateY(-2px);
+    opacity: 1;
+  }
+  70% {
+    transform: scale(0.9) translateY(1px);
+    opacity: 0.65;
+  }
+}
+
+@keyframes dvmNineBoxFloat {
+  0%, 100% {
+    transform: rotateX(52deg) rotateZ(-45deg) translateZ(0px);
+  }
+  50% {
+    transform: rotateX(52deg) rotateZ(-45deg) translateZ(4px);
+  }
+}
+
+.dvm-nine-grid {
+  transform-style: preserve-3d;
+  animation: dvmNineBoxFloat 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.dvm-nine-box {
+  animation: dvmNineBoxPulse 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Component 2: Animated vertical text loader (kennyotsu/fresh-lizard-20) */
+@keyframes dvmWordCycle {
+  0%, 18% {
+    transform: translateY(0%);
+  }
+  25%, 43% {
+    transform: translateY(-20%);
+  }
+  50%, 68% {
+    transform: translateY(-40%);
+  }
+  75%, 93% {
+    transform: translateY(-60%);
+  }
+  100% {
+    transform: translateY(-80%);
+  }
+}
+
+.dvm-word-track {
+  animation: dvmWordCycle 5.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+/* Component 5: Three-bar loader (Donewenfu/massive-badger-47) */
+@keyframes dvmThreeBarPulse {
+  0%, 80%, 100% {
+    opacity: 0.4;
+    transform: scaleY(0.55);
+  }
+  40% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+.dvm-three-bar-item {
+  transform-origin: center;
+  animation: dvmThreeBarPulse 0.85s ease-in-out infinite;
+}
+
+/* Component 6: Animated Save SVG paths (ilkhoeri/chilly-sloth-36) */
+@keyframes dvmSaveStrokeDraw {
+  0% {
+    stroke-dashoffset: 64;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.dvm-save-check {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  transition: stroke-dashoffset 280ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dvm-save-check-active {
+  stroke-dashoffset: 0;
+}
+
+/* Second Uiverse Collection — Scoped Animations */
+
+/* Collection 2 / Component 1: Earth Loader (Novaxlo/rotten-lionfish-4) */
+@keyframes dvmEarthRotate {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.dvm-earth-continents {
+  animation: dvmEarthRotate 5.5s linear infinite;
+}
+
+/* 
+ * From Uiverse.io by chase2k25 - https://uiverse.io/chase2k25/rare-bear-68
+ * MIT License, Copyright (c) chase2k25 (chandu.exe)
+ */
+@keyframes dvmCubeMove {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -16px, 0) scale(1.04) rotate(1.5deg);
+  }
+  100% {
+    transform: translate3d(0, -32px, 0) scale(1.07) rotate(-1.5deg);
+  }
+}
+
+.dvm-cube-svg {
+  transform-origin: center center;
+  will-change: transform;
+  animation: dvmCubeMove 18s ease-in-out infinite alternate;
+}
+
+.dvm-cube-paused {
+  animation-play-state: paused;
+}
+
+/* Loading Screen Real Animated Midnight Purple Background (dvm-loading-* namespace) */
+@keyframes dvmAuroraDriftA {
+  0% {
+    transform: translate3d(-6%, 4%, 0) scale(1) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(7%, -5%, 0) scale(1.1) rotate(8deg);
+  }
+  100% {
+    transform: translate3d(2%, 6%, 0) scale(0.96) rotate(-5deg);
+  }
+}
+
+@keyframes dvmAuroraDriftB {
+  0% {
+    transform: translate3d(6%, -4%, 0) scale(1.04) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(-8%, 5%, 0) scale(0.94) rotate(-10deg);
+  }
+  100% {
+    transform: translate3d(-3%, -6%, 0) scale(1.08) rotate(6deg);
+  }
+}
+
+@keyframes dvmAuroraPulse {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.94);
+    opacity: 0.52;
+  }
+  100% {
+    transform: translate3d(0, -10px, 0) scale(1.08);
+    opacity: 0.92;
+  }
+}
+
+@keyframes dvmGridDrift {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(48px, -48px, 0);
+  }
+}
+
+@keyframes dvmMoteFloat {
+  0% {
+    transform: translate3d(0, 14px, 0) scale(0.75);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.65;
+  }
+  70% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translate3d(10px, -28px, 0) scale(1.15);
+    opacity: 0;
+  }
+}
+
+.dvm-loading-orb-a {
+  will-change: transform;
+  animation: dvmAuroraDriftA 13s ease-in-out infinite alternate;
+}
+
+.dvm-loading-orb-b {
+  will-change: transform;
+  animation: dvmAuroraDriftB 17s ease-in-out infinite alternate;
+}
+
+.dvm-loading-orb-core {
+  will-change: transform, opacity;
+  animation: dvmAuroraPulse 7s ease-in-out infinite alternate;
+}
+
+.dvm-loading-grid {
+  will-change: transform;
+  animation: dvmGridDrift 14s linear infinite;
+}
+
+.dvm-loading-mote {
+  will-change: transform, opacity;
+  animation: dvmMoteFloat 7.5s ease-in-out infinite;
+}
+
+/* Collection 2 / Component 7: Animated Brand Card (Smit-Prajapati/spicy-rat-83) */
+@keyframes dvmBrandSweep {
+  0% {
+    transform: translateX(-120%) rotate(22deg);
+  }
+  100% {
+    transform: translateX(240%) rotate(22deg);
+  }
+}
+
+.dvm-brand-card:hover .dvm-brand-trail,
+.dvm-brand-card:focus-within .dvm-brand-trail,
+.dvm-brand-card[data-active='true'] .dvm-brand-trail {
+  animation: dvmBrandSweep 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* ============================================================================
+ * Balanced Motion Utilities & Preference Accessibility Overrides
+ * ============================================================================ */
+
+.dvm-btn {
+  transition:
+    transform var(--duration-fast) var(--ease-enter),
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard),
+    opacity var(--duration-fast) var(--ease-standard);
+}
+
+.dvm-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.dvm-surface-theme {
+  transition:
+    background-color var(--duration-medium) var(--ease-standard),
+    border-color var(--duration-medium) var(--ease-standard),
+    color var(--duration-standard) var(--ease-standard);
+}
+
+@keyframes dvmStarPop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.22);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.dvm-star-pop {
+  animation: dvmStarPop 240ms var(--ease-enter);
+}
+
+@keyframes dvmSoftPulse {
+  0%, 100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Reduced Motion: remove continuous & spatial movement, keep subtle opacity feedback */
+:root[data-motion="reduced"] .animate-login-card,
+:root[data-motion="reduced"] .animate-monogram,
+:root[data-motion="reduced"] .dvm-nine-grid,
+:root[data-motion="reduced"] .dvm-earth-continents,
+:root[data-motion="reduced"] .dvm-cube-svg,
+:root[data-motion="reduced"] .dvm-loading-orb-a,
+:root[data-motion="reduced"] .dvm-loading-orb-b,
+:root[data-motion="reduced"] .dvm-loading-orb-core,
+:root[data-motion="reduced"] .dvm-loading-grid,
+:root[data-motion="reduced"] .dvm-loading-mote,
+:root[data-motion="reduced"] .dvm-brand-trail,
+:root[data-motion="reduced"] .dvm-star-pop {
+  animation: none !important;
+  transform: none !important;
+}
+
+:root[data-motion="reduced"] .dvm-nine-box,
+:root[data-motion="reduced"] .dvm-three-bar-item {
+  animation: dvmSoftPulse 1.6s ease-in-out infinite !important;
+  transform: none !important;
+}
+
+:root[data-motion="reduced"] .dvm-word-track {
+  animation: none !important;
+  transform: translateY(0) !important;
+}
+
+:root[data-motion="reduced"] .dvm-btn:active:not(:disabled),
+:root[data-motion="reduced"] .group\/logo:hover *,
+:root[data-motion="reduced"] .group\/logo:focus-visible * {
+  transform: none;
+}
+
+:root[data-motion="reduced"] * {
+  transition-duration: 120ms !important;
+}
+
+/* Animations Off: disable decorative & spatial transitions immediately */
+:root[data-motion="off"] *,
+:root[data-motion="off"] *::before,
+:root[data-motion="off"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+
+:root[data-motion="off"] .dvm-cube-svg,
+:root[data-motion="off"] .dvm-loading-orb-a,
+:root[data-motion="off"] .dvm-loading-orb-b,
+:root[data-motion="off"] .dvm-loading-orb-core,
+:root[data-motion="off"] .dvm-loading-grid,
+:root[data-motion="off"] .dvm-loading-mote,
+:root[data-motion="off"] .animate-monogram,
+:root[data-motion="off"] .dvm-brand-trail {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion]) .animate-login-card,
+  :root:not([data-motion]) .animate-monogram,
+  :root:not([data-motion]) .dvm-nine-grid,
+  :root:not([data-motion]) .dvm-nine-box,
+  :root:not([data-motion]) .dvm-word-track,
+  :root:not([data-motion]) .dvm-three-bar-item,
+  :root:not([data-motion]) .dvm-earth-continents,
+  :root:not([data-motion]) .dvm-cube-svg,
+  :root:not([data-motion]) .dvm-loading-orb-a,
+  :root:not([data-motion]) .dvm-loading-orb-b,
+  :root:not([data-motion]) .dvm-loading-orb-core,
+  :root:not([data-motion]) .dvm-loading-grid,
+  :root:not([data-motion]) .dvm-loading-mote,
+  :root:not([data-motion]) .dvm-brand-trail,
+  :root:not([data-motion]) .dvm-star-pop {
+    animation: none !important;
+  }
+}
