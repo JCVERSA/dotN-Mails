@@ -1,10 +1,10 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
-import type { DatabaseInstance } from './db';
+import { pruneMessageCache, type DatabaseInstance } from './db';
 import { getAccountById, listPublicAccounts } from './accountsRepo';
 import { GmailApiError, GmailService, type GmailMessage, type GmailPart } from './gmailService';
 import { extractVerification } from './extractVerification';
-import { OAuthProviderError } from './googleOAuth';
+import { assertReadonlyMailScopes, OAuthProviderError } from './googleOAuth';
 
 const id = z.string().regex(/^[A-Za-z0-9_-]{1,256}$/);
 const params = z.object({ accountId: z.string().uuid(), messageId: id });
@@ -40,16 +40,53 @@ function summary(row: any) {
   return { id: row.id, accountId: row.account_id, threadId: row.thread_id, senderName: row.sender_name, senderEmail: row.sender_email, subject: row.subject, snippet: row.snippet, internalDate: row.internal_date, category: row.category, isUnread: !row.is_read, isStarred: !!row.is_starred, isImportant: !!row.is_important, otp: row.otp, authLink: row.auth_link_url ? {label: row.auth_link_label, url: row.auth_link_url} : null, attachmentCount: 0 };
 }
 
-export function registerMailRoutes(app: FastifyInstance, db: DatabaseInstance, gmail: GmailService, guard: Guard) {
+export function registerMailRoutes(app: FastifyInstance, db: DatabaseInstance, gmail: GmailService, guard: Guard, authorization: (request:FastifyRequest) => () => void) {
   const inflight = new Map<string, Promise<number>>();
+  // Track every account contributing to a pending response, including unified
+  // searches, so removal while another account is being fetched fails closed.
+  const responseAccounts = new WeakMap<FastifyRequest, Set<string>>();
+  const authorizedAccounts = new WeakMap<FastifyRequest, Set<string>>();
+  function track(req: FastifyRequest, accountId: string) {
+    let accounts = responseAccounts.get(req);
+    if (!accounts) { accounts = new Set(); responseAccounts.set(req, accounts); }
+    accounts.add(accountId);
+  }
+  function accountAuthorization(req: FastifyRequest, accountId: string) {
+    track(req, accountId);
+    const initial = getAccountById(db, accountId);
+    if (initial?.status === 'connected' && initial.scope_verified === 1) {
+      let accounts = authorizedAccounts.get(req);
+      if (!accounts) { accounts = new Set(); authorizedAccounts.set(req, accounts); }
+      accounts.add(accountId);
+    }
+    const sessionAuthorization = authorization(req);
+    return () => {
+      sessionAuthorization();
+      const account = getAccountById(db, accountId);
+      if (!account || account.status !== 'connected' || account.scope_verified !== 1) throw new Error('account_unavailable');
+      assertReadonlyMailScopes(account.scopes);
+    };
+  }
+  app.addHook('onSend', async (req, reply, payload) => {
+    const accounts = responseAccounts.get(req);
+    const authorized = authorizedAccounts.get(req);
+    if ((accounts && [...accounts].some(accountId => !getAccountById(db, accountId))) ||
+        (authorized && [...authorized].some(accountId => { const account = getAccountById(db, accountId); if (!account || account.status !== 'connected' || account.scope_verified !== 1) return true; try { assertReadonlyMailScopes(account.scopes); return false; } catch { return true; } }))) {
+      reply.code(409).header('content-type', 'application/json; charset=utf-8');
+      return JSON.stringify({error:{code:'account_removed',message:'An account was removed while the request was pending.'}});
+    }
+    return payload;
+  });
+
   const save = db.prepare(`INSERT INTO messages (account_id,id,thread_id,sender_name,sender_email,subject,snippet,internal_date,labels,category,is_important,synced_at) VALUES (@account,@id,@thread,@name,@email,@subject,@snippet,@date,@labels,@category,@important,@now)
     ON CONFLICT(account_id,id) DO UPDATE SET thread_id=excluded.thread_id,sender_name=excluded.sender_name,sender_email=excluded.sender_email,subject=excluded.subject,snippet=excluded.snippet,internal_date=excluded.internal_date,labels=excluded.labels,category=excluded.category,is_important=excluded.is_important,synced_at=excluded.synced_at`);
-  function store(account: string, m: GmailMessage) {
+  function store(account: string, m: GmailMessage, authorize: () => void) {
+    authorize();
     if (!id.safeParse(m.id).success) throw new Error('invalid message');
     const v = metadata(m);
     save.run({account,id:m.id,thread:m.threadId ?? m.id,name:v.senderName,email:v.senderEmail,subject:v.subject,snippet:v.snippet,date:v.internalDate,labels:JSON.stringify(v.labels),category:v.category,important:+v.labels.includes('IMPORTANT'),now:new Date().toISOString()});
   }
-  function sync(account: string): Promise<number> {
+  function sync(account: string, authorize: () => void): Promise<number> {
     const old = inflight.get(account); if (old) return old;
     const task = (async () => {
       try {
@@ -63,7 +100,7 @@ export function registerMailRoutes(app: FastifyInstance, db: DatabaseInstance, g
             const deleted = new Set<string>();
             let pageToken: string | undefined;
             for (let pageNo=0; pageNo<5; pageNo++) {
-              const page = await gmail.history(account, {startHistoryId:previous!.history_id!, maxResults:100, pageToken});
+              const page = await gmail.history(account, {startHistoryId:previous!.history_id!, maxResults:100, pageToken}, authorize);
               if (!/^\d{1,32}$/.test(page.historyId ?? '')) throw new Error('Invalid history response');
               watermark = page.historyId;
               for (const h of page.history ?? []) {
@@ -85,15 +122,20 @@ export function registerMailRoutes(app: FastifyInstance, db: DatabaseInstance, g
             else {
               for (const messageId of changed) {
                 if (deleted.has(messageId)) continue;
-                try { store(account, await gmail.message(account, messageId)); count++; }
+                try { store(account, await gmail.message(account, messageId, 'metadata', authorize), authorize); count++; }
                 catch (err) { if (err instanceof GmailApiError && err.status === 404) deleted.add(messageId); else throw err; }
               }
+              authorize();
               const finish = db.transaction(() => {
                 const remove = db.prepare('DELETE FROM messages WHERE account_id=? AND id=?');
                 for (const messageId of deleted) remove.run(account, messageId);
                 db.prepare(`INSERT INTO sync_state(account_id,history_id,last_synced_at,last_error) VALUES(?,?,?,NULL) ON CONFLICT(account_id) DO UPDATE SET history_id=excluded.history_id,last_synced_at=excluded.last_synced_at,last_error=NULL`).run(account,watermark,new Date().toISOString());
               });
               finish();
+              // Only prune after a fully successful incremental sync; failed or
+              // fallback synchronization must not trigger cache deletion.
+              authorize();
+              pruneMessageCache(db, account);
               return count;
             }
           } catch (err) {
@@ -103,13 +145,15 @@ export function registerMailRoutes(app: FastifyInstance, db: DatabaseInstance, g
         }
         // Capture the profile watermark before listing so concurrent changes are
         // picked up by the next history request. Never purge old cache on fallback.
-        const profile = await gmail.profile(account);
+        const profile = await gmail.profile(account, authorize);
         if (!/^\d{1,32}$/.test(profile.historyId ?? '')) throw new Error('Invalid history watermark');
-        const page = await gmail.listMessages(account, { maxResults: 50, q:'in:inbox' });
-        for (const ref of (page.messages ?? []).slice(0, 50)) { const m = await gmail.message(account, ref.id); store(account, m); count++; }
+        const page = await gmail.listMessages(account, { maxResults: 50, q:'in:inbox' }, authorize);
+        for (const ref of (page.messages ?? []).slice(0, 50)) { const m = await gmail.message(account, ref.id, 'metadata', authorize); store(account, m, authorize); count++; }
+        authorize();
         db.prepare(`INSERT INTO sync_state(account_id,history_id,last_synced_at,last_error) VALUES(?,?,?,NULL) ON CONFLICT(account_id) DO UPDATE SET history_id=excluded.history_id,last_synced_at=excluded.last_synced_at,last_error=NULL`).run(account, profile.historyId, new Date().toISOString());
         return count;
       } catch (err) {
+        authorize();
         db.prepare(`INSERT INTO sync_state(account_id,last_error) VALUES(?,?) ON CONFLICT(account_id) DO UPDATE SET last_error=excluded.last_error`).run(account, 'Unable to synchronize account.');
         throw err;
       }
@@ -122,6 +166,7 @@ export function registerMailRoutes(app: FastifyInstance, db: DatabaseInstance, g
     const q=query.safeParse(req.query); if(!q.success) return reply.code(400).send({error:{code:'invalid_query',message:'Invalid query.'}});
     if(q.data.accountId && !getAccountById(db,q.data.accountId)) return reply.code(404).send({error:{code:'account_not_found',message:'Account not found.'}});
     const rows = db.prepare(`${sql} WHERE EXISTS (SELECT 1 FROM json_each(m.labels) WHERE value='INBOX') ${q.data.accountId ? 'AND m.account_id=?' : ''} ORDER BY m.internal_date DESC,m.account_id,m.id LIMIT ? OFFSET ?`).all(...(q.data.accountId ? [q.data.accountId,q.data.limit+1,q.data.cursor] : [q.data.limit+1,q.data.cursor])) as any[];
+    for (const row of rows.slice(0,q.data.limit)) track(req, row.account_id);
     return {messages:rows.slice(0,q.data.limit).map(summary),nextCursor:rows.length>q.data.limit ? String(q.data.cursor+q.data.limit):null};
   });
   const starredQuery = z.object({accountId:z.string().uuid().optional(),limit:z.coerce.number().int().min(1).max(100).default(50),cursor:z.string().max(1024).optional()}).strict();
@@ -143,7 +188,7 @@ export function registerMailRoutes(app: FastifyInstance, db: DatabaseInstance, g
     if (after) args.push(after.date,after.date,after.accountId,after.accountId,after.id);
     args.push(limit+1);
     const rows=db.prepare(`${sql} WHERE s.is_starred=1 ${accountId ? 'AND m.account_id=?' : ''} ${after ? 'AND (m.internal_date < ? OR (m.internal_date = ? AND (m.account_id > ? OR (m.account_id = ? AND m.id > ?))))' : ''} ORDER BY m.internal_date DESC,m.account_id,m.id LIMIT ?`).all(...args) as any[];
-    const selected=rows.slice(0,limit); const last=selected.at(-1);
+    const selected=rows.slice(0,limit); for (const row of selected) track(req, row.account_id); const last=selected.at(-1);
     const nextCursor=rows.length>limit && last ? Buffer.from(JSON.stringify({date:last.internal_date,accountId:last.account_id,id:last.id,scope:accountId ?? null})).toString('base64url') : null;
     return {messages:selected.map(summary),nextCursor};
   });
@@ -157,6 +202,7 @@ export function registerMailRoutes(app: FastifyInstance, db: DatabaseInstance, g
     const {q,accountId,cursor,limit}=parsed.data;
     const available=listPublicAccounts(db).filter(a=>!accountId || a.id===accountId);
     if(accountId && !available.length) return reply.code(404).send({error:{code:'account_not_found',message:'Account not found.'}});
+    for (const account of available) track(req, account.id);
     if(available.length>8) return reply.code(400).send({error:{code:'too_many_accounts',message:'Search individual accounts when more than eight accounts are connected.'}});
     let state: z.infer<typeof searchState>;
     if(cursor) {
@@ -166,11 +212,12 @@ export function registerMailRoutes(app: FastifyInstance, db: DatabaseInstance, g
     } else state={q,accounts:available.map(a=>({id:a.id,next:null,started:false,pending:[]}))};
     const errors:string[]=[];
     for(const account of state.accounts) {
+      const authorize = accountAuthorization(req, account.id);
       if(account.pending.length || (account.started && !account.next)) continue;
       try {
-        const page=await gmail.listMessages(account.id,{q,maxResults:20,pageToken:account.next ?? undefined});
+        const page=await gmail.listMessages(account.id,{q,maxResults:20,pageToken:account.next ?? undefined},authorize);
         const refs=(page.messages ?? []).slice(0,20); const ids:string[]=[]; const seen=new Set<string>();
-        for(const ref of refs) {if (seen.has(ref.id)) continue; seen.add(ref.id); const cached = q === 'in:inbox' && db.prepare('SELECT 1 FROM messages WHERE account_id=? AND id=?').get(account.id,ref.id); if (!cached) {const message=await gmail.message(account.id,ref.id);store(account.id,message);} ids.push(ref.id);}
+        for(const ref of refs) {if (seen.has(ref.id)) continue; seen.add(ref.id); const cached = q === 'in:inbox' && db.prepare('SELECT 1 FROM messages WHERE account_id=? AND id=?').get(account.id,ref.id); if (!cached) {const message=await gmail.message(account.id,ref.id,'metadata',authorize);store(account.id,message,authorize);} ids.push(ref.id);}
         account.pending=ids; account.started=true; account.next=page.nextPageToken ?? null;
       } catch (err) {
         if (account.next && err instanceof GmailApiError && (err.status === 400 || err.status === 404)) {
@@ -181,7 +228,14 @@ export function registerMailRoutes(app: FastifyInstance, db: DatabaseInstance, g
     }
     const candidates:Array<{account:string; id:string; row:any}>=[];
     for(const account of state.accounts) for(const messageId of account.pending) {
-      const row=db.prepare(`${sql} WHERE m.account_id=? AND m.id=?`).get(account.id,messageId);
+      const authorize = accountAuthorization(req, account.id);
+      let row=db.prepare(`${sql} WHERE m.account_id=? AND m.id=?`).get(account.id,messageId);
+      if (!row) {
+        // A sync may have evicted a buffered search hit between pages. Restore
+        // it on demand rather than silently skipping the cursor entry.
+        try { store(account.id, await gmail.message(account.id,messageId,'metadata',authorize),authorize); row=db.prepare(`${sql} WHERE m.account_id=? AND m.id=?`).get(account.id,messageId); }
+        catch { if (!errors.includes(account.id)) errors.push(account.id); }
+      }
       if(row) candidates.push({account:account.id,id:messageId,row});
     }
     candidates.sort((a,b)=>b.row.internal_date.localeCompare(a.row.internal_date)||a.account.localeCompare(b.account)||a.id.localeCompare(b.id));
@@ -195,7 +249,8 @@ export function registerMailRoutes(app: FastifyInstance, db: DatabaseInstance, g
     const parsed=syncBody.safeParse(req.body ?? {}); if(!parsed.success) return reply.code(400).send({error:{code:'invalid_body',message:'Invalid request.'}});
     const accounts=parsed.data.accountId ? listPublicAccounts(db).filter(a=>a.id===parsed.data.accountId) : listPublicAccounts(db);
     if(parsed.data.accountId && !accounts.length) return reply.code(404).send({error:{code:'account_not_found',message:'Account not found.'}});
-    const results=[]; for(const account of accounts) { try { results.push({accountId:account.id,ok:true,count:await sync(account.id)}); } catch (err) { const reason=publicGmailError(err); results.push({accountId:account.id,ok:false,error:reason.message,code:reason.code}); } }
+    for (const account of accounts) track(req, account.id);
+    const results=[]; for(const account of accounts) { try { results.push({accountId:account.id,ok:true,count:await sync(account.id,accountAuthorization(req, account.id))}); } catch (err) { const reason=publicGmailError(err); results.push({accountId:account.id,ok:false,error:reason.message,code:reason.code}); } }
     return {results,syncedAt:new Date().toISOString()};
   });
   app.get('/api/sync/status', async(req,reply)=>{if(!guard(req,reply)) return; return db.prepare('SELECT account_id AS accountId,last_synced_at AS lastSyncedAt,last_error AS lastError FROM sync_state').all();});
@@ -212,7 +267,8 @@ export function registerMailRoutes(app: FastifyInstance, db: DatabaseInstance, g
     const {accountId,messageId}=p.data;
     const row=db.prepare(`${sql} WHERE m.account_id=? AND m.id=?`).get(accountId,messageId); if(!row) return reply.code(404).send({error:{code:'message_not_found',message:'Message not found.'}});
     try {
-      const message=await gmail.message(accountId,messageId,'full'); const text:string[]=[]; const html:string[]=[]; const attachments:Array<{name:string;size:string;contentType:string}>=[];
+      const authorize=accountAuthorization(req, accountId);
+      const message=await gmail.message(accountId,messageId,'full',authorize); const text:string[]=[]; const html:string[]=[]; const attachments:Array<{name:string;size:string;contentType:string}>=[];
       function visit(part:GmailPart,depth=0) { if(depth>12) return; if(part.filename) attachments.push({name:part.filename.slice(0,255),size:`${Math.max(0,part.body?.size ?? 0)} bytes`,contentType:part.mimeType ?? 'application/octet-stream'}); else if(part.mimeType==='text/plain' && part.body?.data) text.push(Buffer.from(part.body.data,'base64url').toString('utf8').slice(0,200000)); else if(part.mimeType==='text/html' && part.body?.data) html.push(Buffer.from(part.body.data,'base64url').toString('utf8').slice(0,200000)); for(const child of (part.parts ?? []).slice(0,100)) visit(child,depth+1); }
       if(message.payload) visit(message.payload);
       const bodyText=text.join('\n\n').slice(0,200000); const hints=extractVerification((row as any).subject,bodyText);

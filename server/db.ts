@@ -125,22 +125,49 @@ export const MIGRATIONS: readonly Migration[] = [
       );
     `,
   },
+  { version: 2, name: '002_session_authorization_epoch', up: `ALTER TABLE sessions ADD COLUMN auth_version INTEGER NOT NULL DEFAULT 0;` },
+  { version: 3, name: '003_verified_scope', up: `ALTER TABLE accounts ADD COLUMN scope_verified INTEGER NOT NULL DEFAULT 0;` },
+  { version: 4, name: '004_oauth_security_epochs', up: `
+    -- Old pending states lack an initiating epoch and must fail closed.
+    DELETE FROM oauth_states;
+    ALTER TABLE oauth_states ADD COLUMN session_auth_version INTEGER;
+    ALTER TABLE oauth_states ADD COLUMN login_epoch INTEGER;
+    CREATE TABLE login_security_epoch (id INTEGER PRIMARY KEY CHECK (id = 1), value INTEGER NOT NULL);
+    INSERT INTO login_security_epoch VALUES (1, 0);
+    -- Single-owner login intents are invalidated by any session lock or deletion,
+    -- including inactivity locks and expiry, even during an OAuth exchange.
+    CREATE TRIGGER invalidate_login_on_lock AFTER UPDATE OF auth_version ON sessions
+      WHEN NEW.is_locked = 1 AND NEW.auth_version != OLD.auth_version
+      BEGIN UPDATE login_security_epoch SET value = value + 1 WHERE id = 1; END;
+    CREATE TRIGGER invalidate_login_on_session_delete AFTER DELETE ON sessions
+      BEGIN UPDATE login_security_epoch SET value = value + 1 WHERE id = 1; END;
+  ` },
+  { version: 5, name: '005_oauth_account_removal_epoch', up: `
+    -- Account-creating states from before this migration lack a removal snapshot.
+    DELETE FROM oauth_states WHERE intent IN ('login', 'connect_account');
+    ALTER TABLE oauth_states ADD COLUMN removal_epoch INTEGER;
+    CREATE TABLE account_removal_epoch (id INTEGER PRIMARY KEY CHECK (id = 1), value INTEGER NOT NULL);
+    INSERT INTO account_removal_epoch VALUES (1, 0);
+    CREATE TABLE account_removal_markers (email_hash TEXT PRIMARY KEY, removal_epoch INTEGER NOT NULL);
+  ` },
 ];
 
 export function openDatabase(sqliteDbPath: string): DatabaseInstance {
   if (sqliteDbPath !== ':memory:') {
     const dir = path.dirname(sqliteDbPath);
-    fs.mkdirSync(dir, { recursive: true });
+    fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
   }
 
   const db = new Database(sqliteDbPath);
-  db.pragma('journal_mode = WAL');
-  db.pragma('foreign_keys = ON');
-  db.pragma('synchronous = NORMAL');
-  db.pragma('busy_timeout = 5000');
-
-  runMigrations(db);
-  return db;
+  try {
+    const mode = db.pragma('journal_mode = WAL', { simple: true });
+    if (sqliteDbPath !== ':memory:' && mode !== 'wal') throw new Error('SQLite WAL mode unavailable');
+    db.pragma('foreign_keys = ON');
+    db.pragma('synchronous = NORMAL');
+    db.pragma('busy_timeout = 5000');
+    runMigrations(db);
+    return db;
+  } catch (error) { db.close(); throw error; }
 }
 
 export function runMigrations(db: DatabaseInstance): void {
@@ -173,4 +200,18 @@ export function runMigrations(db: DatabaseInstance): void {
     });
     applyTx();
   }
+}
+
+/** Best-effort cache retention after a complete incremental synchronization.
+ * Local preferences and starred metadata are retained; no account or credential
+ * tables are touched. This is a soft storage bound, not a disk quota. */
+export function pruneMessageCache(db: DatabaseInstance, accountId: string, maxUnstarred = 2000): number {
+  if (!Number.isInteger(maxUnstarred) || maxUnstarred < 0) throw new Error('Invalid cache limit');
+  const result = db.prepare(`DELETE FROM messages WHERE account_id=? AND id IN (
+    SELECT m.id FROM messages m
+    LEFT JOIN message_local_state s ON s.account_id=m.account_id AND s.message_id=m.id
+    WHERE m.account_id=? AND COALESCE(s.is_starred,0)=0
+    ORDER BY m.internal_date DESC, m.id DESC LIMIT -1 OFFSET ?
+  )`).run(accountId, accountId, maxUnstarred);
+  return result.changes;
 }

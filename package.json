@@ -6,18 +6,18 @@
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
     "dev:server": "tsx server/index.ts",
-    "start": "tsx server/index.ts",
-    "build": "vite build",
+    "start": "node build/server.cjs",
+    "build": "vite build && npm run build:server",
     "preview": "vite preview",
-    "clean": "rm -rf dist",
+    "clean": "rm -rf dist build",
     "lint": "tsc --noEmit",
-    "test": "tsx --test server/__tests__/*.test.ts"
+    "test": "tsx --test server/__tests__/*.test.ts",
+    "build:server": "esbuild server/index.ts --bundle --platform=node --format=cjs --packages=external --target=node22 --outfile=build/server.cjs",
+    "test:production": "node scripts/test-production.mjs"
   },
   "dependencies": {
     "@fastify/cookie": "^11.1.5",
     "@fastify/static": "^11.0.0",
-    "@tailwindcss/vite": "^4.3.3",
-    "@vitejs/plugin-react": "^6.1.1",
     "better-sqlite3": "^13.2.0",
     "dompurify": "^3.5.1",
     "fastify": "^5.12.8",
@@ -26,18 +26,21 @@
     "motion": "^12.23.24",
     "react": "^19.0.1",
     "react-dom": "^19.0.1",
-    "vite": "^8.3.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
     "@types/better-sqlite3": "^9.6.0",
     "@types/jsdom": "^30.0.0",
     "@types/node": "^22.14.0",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "esbuild": "^0.28.2",
     "jsdom": "^31.2.0",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.21.0",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
   }
 }

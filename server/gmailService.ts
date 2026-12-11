@@ -50,13 +50,28 @@ export interface GmailHistoryPage {
 }
 
 export class GmailService {
+  private active = 0;
+  private readonly queue: Array<() => void> = [];
+  private async acquire(): Promise<void> {
+    if (this.active < 2) { this.active++; return; }
+    if (this.queue.length >= 16) throw new GmailApiError(503, 'gmail_busy');
+    await new Promise<void>(resolve => this.queue.push(resolve));
+  }
+  private release(): void {
+    const next = this.queue.shift();
+    if (next) next(); else this.active--;
+  }
   constructor(
-    private readonly getAccessToken: (accountId: string) => Promise<string>,
+    private readonly getAccessToken: (accountId: string, authorize: () => void) => Promise<string>,
     private readonly fetcher: typeof fetch = fetch,
   ) {}
 
-  private async get<T>(accountId: string, path: string, query = new URLSearchParams()): Promise<T> {
-    const token = await this.getAccessToken(accountId);
+  private async get<T>(accountId: string, path: string, query = new URLSearchParams(), authorize: () => void = () => {}): Promise<T> {
+    await this.acquire();
+    try {
+    authorize();
+    const token = await this.getAccessToken(accountId, authorize);
+    authorize();
     // URL construction is fixed to Google's Gmail endpoint, never supplied by a caller.
     const url = new URL(`https://gmail.googleapis.com/gmail/v1/users/me/${path}`);
     url.search = query.toString();
@@ -96,35 +111,38 @@ export class GmailService {
         }
         chunks.push(value);
       }
-      return JSON.parse(Buffer.concat(chunks, size).toString('utf8')) as T;
+      const result = JSON.parse(Buffer.concat(chunks, size).toString('utf8')) as T;
+      authorize();
+      return result;
     } catch (err) {
       if (err instanceof GmailApiError) throw err;
       throw new GmailApiError(502, 'gmail_invalid_response');
     } finally {
       reader.releaseLock();
     }
+    } finally { this.release(); }
   }
 
-  profile(accountId: string): Promise<{ emailAddress: string; historyId: string }> {
-    return this.get(accountId, 'profile');
+  profile(accountId: string, authorize?: () => void): Promise<{ emailAddress: string; historyId: string }> {
+    return this.get(accountId, 'profile', undefined, authorize);
   }
-  listMessages(accountId: string, options: z.input<typeof ListOptions> = {}): Promise<GmailPage> {
+  listMessages(accountId: string, options: z.input<typeof ListOptions> = {}, authorize?: () => void): Promise<GmailPage> {
     const parsed = ListOptions.parse(options);
     const query = new URLSearchParams({ maxResults: String(parsed.maxResults) });
     if (parsed.pageToken) query.set('pageToken', parsed.pageToken);
     if (parsed.q) query.set('q', parsed.q);
-    return this.get(accountId, 'messages', query);
+    return this.get(accountId, 'messages', query, authorize);
   }
-  message(accountId: string, id: string, format: 'metadata' | 'full' = 'metadata'): Promise<GmailMessage> {
+  message(accountId: string, id: string, format: 'metadata' | 'full' = 'metadata', authorize?: () => void): Promise<GmailMessage> {
     GmailId.parse(id);
     const query = new URLSearchParams({ format });
     if (format === 'metadata') for (const header of ['From', 'To', 'Subject', 'Date']) query.append('metadataHeaders', header);
-    return this.get(accountId, `messages/${encodeURIComponent(id)}`, query);
+    return this.get(accountId, `messages/${encodeURIComponent(id)}`, query, authorize);
   }
-  history(accountId: string, options: z.input<typeof HistoryOptions>): Promise<GmailHistoryPage> {
+  history(accountId: string, options: z.input<typeof HistoryOptions>, authorize?: () => void): Promise<GmailHistoryPage> {
     const parsed = HistoryOptions.parse(options);
     const query = new URLSearchParams({ startHistoryId: parsed.startHistoryId, maxResults: String(parsed.maxResults) });
     if (parsed.pageToken) query.set('pageToken', parsed.pageToken);
-    return this.get(accountId, 'history', query);
+    return this.get(accountId, 'history', query, authorize);
   }
 }

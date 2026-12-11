@@ -18,6 +18,16 @@ export const OIDC_IDENTITY_SCOPES = 'openid email profile';
 
 export const GMAIL_OAUTH_SCOPES = `${OIDC_IDENTITY_SCOPES} ${GMAIL_READONLY_SCOPE}`;
 
+// Google's token response may normalize OIDC aliases to userinfo URLs.
+const ALLOWED_MAIL_SCOPES = new Set(['openid','email','profile',GMAIL_READONLY_SCOPE,
+  'https://www.googleapis.com/auth/userinfo.email','https://www.googleapis.com/auth/userinfo.profile']);
+export function assertReadonlyMailScopes(scope: string | undefined): void {
+  const scopes = scope?.trim().split(/\s+/).filter(Boolean) ?? [];
+  if (!scopes.includes(GMAIL_READONLY_SCOPE) || scopes.some(s => !ALLOWED_MAIL_SCOPES.has(s))) {
+    throw new OAuthProviderError('invalid_granted_scope','Google authorization must be limited to read-only Gmail.');
+  }
+}
+
 const GOOGLE_AUTH_ENDPOINT = 'https://accounts.google.com/o/oauth2/v2/auth';
 const GOOGLE_TOKEN_ENDPOINT = 'https://oauth2.googleapis.com/token';
 const GOOGLE_REVOKE_ENDPOINT = 'https://oauth2.googleapis.com/revoke';
@@ -55,13 +65,11 @@ export function buildGoogleAuthorizationUrl(params: BuildAuthUrlParams): string 
   } else if (params.intent === 'reconnect_account') {
     url.searchParams.set('scope', GMAIL_OAUTH_SCOPES);
     url.searchParams.set('access_type', 'offline');
-    url.searchParams.set('include_granted_scopes', 'true');
     url.searchParams.set('prompt', 'consent');
   } else {
     // 'login' and 'connect_account'
     url.searchParams.set('scope', GMAIL_OAUTH_SCOPES);
     url.searchParams.set('access_type', 'offline');
-    url.searchParams.set('include_granted_scopes', 'true');
     url.searchParams.set('prompt', 'select_account consent');
   }
 
@@ -155,7 +163,7 @@ const UserInfoSchema = z.object({
 export async function verifyGoogleIdToken(
   idToken: string,
   expectedClientId: string,
-  oauth2Client: OAuth2Client = new OAuth2Client(expectedClientId)
+  oauth2Client: OAuth2Client = new OAuth2Client({clientId: expectedClientId, transporterOptions:{timeout:10_000, retry:false}})
 ): Promise<VerifiedGoogleIdentity> {
   if (!idToken || typeof idToken !== 'string') {
     throw new OAuthProviderError(
@@ -277,7 +285,7 @@ export class RealGoogleOAuthProvider implements GoogleOAuthProvider {
     this.clientId = clientId;
     this.clientSecret = clientSecret;
     this.oauth2Client =
-      options.oauth2Client ?? new OAuth2Client(clientId, clientSecret);
+      options.oauth2Client ?? new OAuth2Client({clientId, clientSecret, transporterOptions:{timeout:10_000, retry:false}});
     this.verifyUserInfo = options.verifyUserInfo ?? true;
   }
 
@@ -299,6 +307,7 @@ export class RealGoogleOAuthProvider implements GoogleOAuthProvider {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: body.toString(),
+      signal: AbortSignal.timeout(10_000),
     });
 
     const raw: unknown = await response.json().catch(() => null);
@@ -358,6 +367,7 @@ export class RealGoogleOAuthProvider implements GoogleOAuthProvider {
     // 2. Cross-check UserInfo endpoint for profile metadata & subject/email consistency
     const response = await fetch(GOOGLE_USERINFO_ENDPOINT, {
       headers: { Authorization: `Bearer ${accessToken}` },
+      signal: AbortSignal.timeout(10_000),
     });
 
     const raw: unknown = await response.json().catch(() => null);
@@ -414,6 +424,7 @@ export class RealGoogleOAuthProvider implements GoogleOAuthProvider {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: body.toString(),
+      signal: AbortSignal.timeout(10_000),
     });
 
     const raw: unknown = await response.json().catch(() => null);

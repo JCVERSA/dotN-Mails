@@ -94,6 +94,9 @@ export function loadServerConfig(
 
   const data = parsed.data;
   const isProduction = data.NODE_ENV === 'production';
+  if (isProduction && new URL(data.APP_URL).protocol !== 'https:') {
+    throw new Error('APP_URL must use HTTPS in production.');
+  }
 
   let encryptionKey: Buffer;
   if (data.ENCRYPTION_KEY && data.ENCRYPTION_KEY.trim().length > 0) {

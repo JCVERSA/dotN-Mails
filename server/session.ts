@@ -17,6 +17,7 @@ const SHORT_TTL_MS = 12 * 60 * 60 * 1000; // 12 hours
 export interface SessionRecord {
   id: string; // sha256(rawSessionToken)
   csrfTokenHash: string;
+  authVersion: number;
   isLocked: boolean;
   lockedReason: string | null;
   rememberSession: boolean;
@@ -28,6 +29,7 @@ export interface SessionRecord {
 interface RawSessionRow {
   id: string;
   csrf_token_hash: string;
+  auth_version: number;
   is_locked: number;
   locked_reason: string | null;
   remember_session: number;
@@ -40,6 +42,7 @@ function mapRow(row: RawSessionRow): SessionRecord {
   return {
     id: row.id,
     csrfTokenHash: row.csrf_token_hash,
+    authVersion: row.auth_version,
     isLocked: row.is_locked === 1,
     lockedReason: row.locked_reason,
     rememberSession: row.remember_session === 1,
@@ -62,8 +65,7 @@ export function getConfiguredAutoLockMinutes(db: DatabaseInstance): number {
     const parsed = JSON.parse(row.data) as { autoLockMinutes?: unknown };
     if (
       typeof parsed.autoLockMinutes === 'number' &&
-      Number.isFinite(parsed.autoLockMinutes) &&
-      parsed.autoLockMinutes >= 0
+      [0, 5, 15, 30].includes(parsed.autoLockMinutes)
     ) {
       return parsed.autoLockMinutes;
     }
@@ -71,6 +73,20 @@ export function getConfiguredAutoLockMinutes(db: DatabaseInstance): number {
     // Fall back to 15-minute default
   }
   return DEFAULT_AUTO_LOCK_MINUTES;
+}
+
+/** Materialize expired and inactive sessions before a login epoch is sampled or checked. */
+export function materializeSessionDeadlines(db: DatabaseInstance, now: Date = new Date()): void {
+  const autoLockMinutes = getConfiguredAutoLockMinutes(db);
+  const apply = db.transaction(() => {
+    db.prepare('DELETE FROM sessions WHERE expires_at <= ?').run(now.toISOString());
+    if (autoLockMinutes > 0) {
+      const cutoff = new Date(now.getTime() - autoLockMinutes * 60_000).toISOString();
+      db.prepare(`UPDATE sessions SET is_locked = 1, locked_reason = ?, auth_version = auth_version + 1
+        WHERE is_locked = 0 AND last_seen_at <= ?`).run(`Locked after ${autoLockMinutes}m of inactivity`, cutoff);
+    }
+  });
+  apply();
 }
 
 export function createSession(
@@ -114,6 +130,7 @@ export function createSession(
     session: {
       id: sessionId,
       csrfTokenHash,
+      authVersion: 0,
       isLocked: false,
       lockedReason: null,
       rememberSession: remember,
@@ -177,13 +194,14 @@ export function getValidSession(
         const lockReason = `Locked after ${autoLockMinutes}m of inactivity`;
         db.prepare(
           `UPDATE sessions
-           SET is_locked = 1, locked_reason = ?
+           SET is_locked = 1, locked_reason = ?, auth_version = auth_version + 1
            WHERE id = ?`
         ).run(lockReason, sessionId);
 
         return {
           ...mapRow(row),
           isLocked: true,
+          authVersion: row.auth_version + 1,
           lockedReason: lockReason,
         };
       }
@@ -213,7 +231,7 @@ export function lockSessionById(
 ): void {
   db.prepare(
     `UPDATE sessions
-     SET is_locked = 1, locked_reason = ?
+     SET is_locked = 1, locked_reason = ?, auth_version = auth_version + 1
      WHERE id = ?`
   ).run(reason?.trim() || 'Session locked', sessionId);
 }
@@ -225,7 +243,7 @@ export function unlockSessionById(
 ): void {
   db.prepare(
     `UPDATE sessions
-     SET is_locked = 0, locked_reason = NULL, last_seen_at = ?
+     SET is_locked = 0, locked_reason = NULL, last_seen_at = ?, auth_version = auth_version + 1
      WHERE id = ?`
   ).run(now.toISOString(), sessionId);
 }
@@ -334,6 +352,6 @@ export function readSessionFromRequest(
   request: FastifyRequest
 ): SessionRecord | null {
   const rawToken = request.cookies?.[SESSION_COOKIE_NAME];
-  const touchActivity = isMeaningfulUserActivity(request);
-  return getValidSession(db, rawToken, { touchActivity });
+  // Inspection must not mutate activity before route and CSRF validation.
+  return getValidSession(db, rawToken, { touchActivity: false });
 }

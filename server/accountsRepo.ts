@@ -7,7 +7,7 @@ import {
   hashToken,
 } from './crypto';
 import type { DatabaseInstance } from './db';
-import type { OAuthIntent } from './googleOAuth';
+import { assertReadonlyMailScopes, type OAuthIntent } from './googleOAuth';
 
 export type AccountColor =
   | 'bg-acct-violet'
@@ -46,6 +46,7 @@ interface RawAccountRow {
   refresh_token_enc: Buffer;
   token_expires_at: string;
   scopes: string;
+  scope_verified: number;
   last_error: string | null;
   created_at: string;
   updated_at: string;
@@ -57,7 +58,7 @@ export function toPublicAccount(row: RawAccountRow): PublicAccount {
     email: row.email,
     displayName: row.display_name,
     color: row.color,
-    status: row.status,
+    status: row.scope_verified === 1 ? row.status : 'session_expired',
     notificationsEnabled: row.notifications_enabled === 1,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
@@ -138,6 +139,7 @@ export function upsertConnectedAccount(
     now?: Date;
   }
 ): PublicAccount {
+  assertReadonlyMailScopes(params.scopes);
   const now = params.now ?? new Date();
   const nowIso = now.toISOString();
   const expiresIso = new Date(
@@ -149,6 +151,7 @@ export function upsertConnectedAccount(
   const existing = getAccountByEmail(db, normalizedEmail);
 
   if (existing) {
+    if (existing.scope_verified !== 1 && !params.refreshToken) throw new MissingRefreshTokenError();
     const refreshTokenEnc = params.refreshToken
       ? encryptSecret(params.refreshToken, encryptionKey)
       : existing.refresh_token_enc;
@@ -169,6 +172,7 @@ export function upsertConnectedAccount(
            refresh_token_enc = ?,
            token_expires_at = ?,
            scopes = ?,
+           scope_verified = 1,
            last_error = NULL,
            updated_at = ?
        WHERE id = ?`
@@ -213,8 +217,8 @@ export function upsertConnectedAccount(
     `INSERT INTO accounts (
       id, email, display_name, color, notifications_enabled, status,
       access_token_enc, refresh_token_enc, token_expires_at, scopes,
-      last_error, created_at, updated_at
-    ) VALUES (?, ?, ?, ?, 1, 'connected', ?, ?, ?, ?, NULL, ?, ?)`
+      last_error, created_at, updated_at, scope_verified
+    ) VALUES (?, ?, ?, ?, 1, 'connected', ?, ?, ?, ?, NULL, ?, ?, 1)`
   ).run(
     id,
     normalizedEmail,
@@ -240,6 +244,7 @@ export function updateAccountCredentials(
     refreshToken?: string;
     expiresInSeconds: number;
     scopes?: string;
+    verifiedByOAuth?: boolean;
     now?: Date;
   }
 ): PublicAccount {
@@ -247,6 +252,8 @@ export function updateAccountCredentials(
   if (!existing) {
     throw new Error('Account not found.');
   }
+  if (existing.scope_verified !== 1 && (!params.verifiedByOAuth || !params.refreshToken)) throw new MissingRefreshTokenError();
+  assertReadonlyMailScopes(params.scopes || existing.scopes);
   const now = params.now ?? new Date();
   const nowIso = now.toISOString();
   const expiresIso = new Date(
@@ -265,6 +272,7 @@ export function updateAccountCredentials(
          refresh_token_enc = ?,
          token_expires_at = ?,
          scopes = ?,
+         scope_verified = 1,
          last_error = NULL,
          updated_at = ?
      WHERE id = ?`
@@ -351,9 +359,16 @@ export function decryptAccountTokens(
  */
 export function removeAccountCascade(
   db: DatabaseInstance,
-  accountId: string
+  accountId: string,
+  encryptionKey: Buffer
 ): boolean {
   const removeTx = db.transaction((id: string) => {
+    const account = getAccountById(db, id);
+    if (!account) return false;
+    db.prepare('UPDATE account_removal_epoch SET value = value + 1 WHERE id = 1').run();
+    db.prepare(`INSERT INTO account_removal_markers(email_hash, removal_epoch)
+      VALUES (?, (SELECT value FROM account_removal_epoch WHERE id = 1))
+      ON CONFLICT(email_hash) DO UPDATE SET removal_epoch = excluded.removal_epoch`).run(accountRemovalKey(account.email, encryptionKey));
     db.prepare('DELETE FROM message_local_state WHERE account_id = ?').run(id);
     db.prepare('DELETE FROM messages WHERE account_id = ?').run(id);
     db.prepare('DELETE FROM sync_state WHERE account_id = ?').run(id);
@@ -376,6 +391,9 @@ export interface OAuthStateRecord {
   codeVerifier: string;
   redirectUri: string;
   sessionId: string | null;
+  sessionAuthVersion: number | null;
+  loginEpoch: number | null;
+  removalEpoch: number | null;
   targetAccountId: string | null;
   accountLabel: string | null;
   accountColor: AccountColor | null;
@@ -389,6 +407,9 @@ interface RawOAuthStateRow {
   code_verifier: string;
   redirect_uri: string;
   session_id: string | null;
+  session_auth_version: number | null;
+  login_epoch: number | null;
+  removal_epoch: number | null;
   target_account_id: string | null;
   account_label: string | null;
   account_color: AccountColor | null;
@@ -439,8 +460,11 @@ export function createOAuthState(
       `INSERT INTO oauth_states (
         state_hash, intent, code_verifier, redirect_uri,
         session_id, target_account_id, account_label, account_color,
-        created_at, expires_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        created_at, expires_at, session_auth_version, login_epoch, removal_epoch
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+        (SELECT auth_version FROM sessions WHERE id = ?),
+        (SELECT value FROM login_security_epoch WHERE id = 1),
+        (SELECT value FROM account_removal_epoch WHERE id = 1))`
     ).run(
       stateHash,
       params.intent,
@@ -451,7 +475,8 @@ export function createOAuthState(
       params.accountLabel ?? null,
       params.accountColor ?? null,
       nowIso,
-      expiresIso
+      expiresIso,
+      params.sessionId ?? null
     );
   });
 
@@ -503,10 +528,26 @@ export function consumeOAuthState(
     codeVerifier: row.code_verifier,
     redirectUri: row.redirect_uri,
     sessionId: row.session_id,
+    sessionAuthVersion: row.session_auth_version,
+    loginEpoch: row.login_epoch,
+    removalEpoch: row.removal_epoch,
     targetAccountId: row.target_account_id,
     accountLabel: row.account_label,
     accountColor: row.account_color,
     createdAt: row.created_at,
     expiresAt: row.expires_at,
   };
+}
+
+// Keyed markers avoid leaving a directly guessable hash of a removed address.
+export function accountRemovalKey(email: string, encryptionKey: Buffer): string {
+  return crypto.createHmac('sha256', encryptionKey).update('oauth-account-removal\0').update(email.trim().toLowerCase()).digest('hex');
+}
+
+/** Call inside the same transaction as an account-creating OAuth write. */
+export function assertOAuthAccountNotRemoved(db: DatabaseInstance, email: string, removalEpoch: number | null, encryptionKey: Buffer): void {
+  if (removalEpoch === null) throw new Error('oauth_account_invalidated');
+  const marker = db.prepare('SELECT removal_epoch FROM account_removal_markers WHERE email_hash = ?')
+    .get(accountRemovalKey(email, encryptionKey)) as { removal_epoch: number } | undefined;
+  if (marker && marker.removal_epoch > removalEpoch) throw new Error('oauth_account_invalidated');
 }

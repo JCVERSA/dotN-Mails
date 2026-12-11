@@ -26,7 +26,11 @@ import type {
 import type { AccountColor, AppSettings } from '../types';
 
 const API_BASE: string =
-  (import.meta.env.VITE_API_BASE as string | undefined) ?? '/api';
+  (import.meta.env?.VITE_API_BASE as string | undefined) ?? '/api';
+
+import { classifySessionFailure, type SessionFailure } from './sessionRecovery';
+let sessionFailureHandler: ((failure: SessionFailure) => void) | null = null;
+export function setSessionFailureHandler(handler: typeof sessionFailureHandler): void { sessionFailureHandler = handler; }
 
 let cachedCsrfToken: string | null = null;
 
@@ -109,6 +113,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const body: unknown = await response.json().catch(() => null);
 
   if (!response.ok) {
+    const code = isApiErrorBody(body) ? body.error.code : '';
+    const failure = classifySessionFailure(response.status, code);
+    if (failure) sessionFailureHandler?.(failure);
     if (isApiErrorBody(body)) {
       throw new ApiError(
         response.status,
@@ -290,6 +297,12 @@ export function listCodes(
 // ---------------------------------------------------------------------------
 // Settings
 // ---------------------------------------------------------------------------
+
+export function recordActivity(): Promise<{ok:boolean}> { return request('/activity', json('POST',{})); }
+export function getAutoLock(): Promise<{autoLockMinutes:number}> { return request('/settings/auto-lock'); }
+export function updateAutoLock(autoLockMinutes:number): Promise<{autoLockMinutes:number}> {
+  return request('/settings/auto-lock', json('PUT',{autoLockMinutes}));
+}
 
 export function getSettings(): Promise<AppSettings> {
   return request<AppSettings>('/settings');

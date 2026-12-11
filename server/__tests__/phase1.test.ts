@@ -671,11 +671,12 @@ describe('Phase 1 — Backend Skeleton, SQLite, Security & Google OAuth', () => 
       );
       assert.equal(sessionAfterPoll.is_locked, 0);
 
-      // 3. Meaningful activity (/api/accounts) before timeout succeeds and updates last_seen_at
+      // 3. Only CSRF-verified explicit activity updates last_seen_at.
       const activeRes = await app.inject({
-        method: 'GET',
-        url: '/api/accounts',
-        headers: { cookie: formatCookieHeader(cookies) },
+        method: 'POST',
+        url: '/api/activity',
+        headers: { cookie: formatCookieHeader(cookies), 'x-csrf-token': cookies.dotv_csrf },
+        payload: {},
       });
       assert.equal(activeRes.statusCode, 200);
       const sessionAfterActivity = db

@@ -1,3 +1,6 @@
+import { executeSecurityAction } from './lib/securityAction';
+import { executeAccountRemoval } from './lib/accountRemoval';
+import { SessionRecovery } from './lib/sessionRecovery';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { AccountsScreen } from './components/AccountsScreen';
@@ -116,8 +119,19 @@ export default function App() {
   const [autoCompleteOAuth, setAutoCompleteOAuth] = useState(false);
   const [backendAuthenticated, setBackendAuthenticated] = useState(false);
   const [isSessionLocked, setIsSessionLocked] = useState(false);
+  const [sessionRecovering, setSessionRecovering] = useState(false);
+  const [securityAction, setSecurityAction] = useState<'lock' | 'logout' | null>(() => {
+    try { const value = sessionStorage.getItem('dotv_pending_security_action'); return value === 'lock' || value === 'logout' ? value : null; } catch { return null; }
+  });
+  const securityPending = useRef(securityAction !== null);
+  const securityQueue = useRef<Promise<void>>(Promise.resolve());
+  const securityVersion = useRef(0);
   const [oauthConfigured, setOauthConfigured] = useState(false);
   const [enteredFromLoading, setEnteredFromLoading] = useState(false);
+  const sessionRecovery = useRef(new SessionRecovery());
+  const inboxGeneration = useRef(0);
+  const settingsWrites = useRef<Promise<void>>(Promise.resolve());
+  const settingsRevision = useRef(0);
   const toastTimerRef = useRef<number | null>(null);
   const renameTimerRef = useRef<Record<string, number>>({});
   const prevDefaultInboxModeRef = useRef(settings.defaultInboxMode);
@@ -177,14 +191,13 @@ export default function App() {
     }
   }, [settings.logoVariant]);
 
-  // Persist accounts, emails, settings to localStorage
+  // Real account identities are loaded from the server and never persisted in
+  // browser storage. Remove legacy real-session copies; retain demo fixtures.
   useEffect(() => {
-    try {
-      localStorage.setItem('dotv_accounts', JSON.stringify(accounts));
-    } catch {
-      // ignore
+    if (!(import.meta.env.DEV && import.meta.env.VITE_DEMO_MODE === 'true')) {
+      try { localStorage.removeItem('dotv_accounts'); } catch {}
     }
-  }, [accounts]);
+  }, []);
 
   useEffect(() => {
     try {
@@ -225,9 +238,36 @@ export default function App() {
     setToast(null);
   }, []);
 
+  // A server lock is authoritative. Never call the lock endpoint here: doing
+  // so would create a race with the separate unlock OAuth flow.
+  useEffect(() => {
+    let active = true;
+    const recovery = sessionRecovery.current;
+    api.setSessionFailureHandler((failure) => {
+      if (securityPending.current) return;
+      inboxGeneration.current++; setIsRefreshing(false); setSessionRecovering(true);
+      setRoute('login'); setAutoCompleteOAuth(false); setMobileReadingOpen(false);
+      setEmails([]); setStarredEmails([]); setNextInboxCursor(null);
+      try { sessionStorage.removeItem('dotv_unlocked'); } catch {}
+      recovery.fail(failure, () => api.getMe().then(me => {
+        if (active) setOauthConfigured(Boolean(me.oauthConfigured));
+        return me;
+      }), state => {
+        if (!active) return;
+        const locked = state === 'locked';
+        setBackendAuthenticated(locked); setIsSessionLocked(locked);
+        setLockReason(locked ? 'Session locked' : null);
+        if (!locked) setAccounts([]);
+      }, () => { if (active) setSessionRecovering(false); });
+    });
+    return () => { active = false; recovery.invalidate(); api.setSessionFailureHandler(null); };
+  }, []);
+
   // Inspect backend session and OAuth callback query parameters on mount
   useEffect(() => {
     let cancelled = false;
+    const sessionVersion = sessionRecovery.current.version();
+    const settingsVersion = settingsRevision.current;
     const params = new URLSearchParams(window.location.search);
     const authResult = params.get('auth');
     const authError = params.get('auth_error');
@@ -239,8 +279,12 @@ export default function App() {
 
     const formatOAuthError = (code: string): string => {
       switch (code) {
+        case 'account_authorization_superseded':
+          return 'Another authorization completed first. Please try again.';
+        case 'account_revocation_pending':
+          return 'Account removal is still finishing. Please try connecting again shortly.';
         case 'unlock_unrecognized_account':
-          return 'Unlock failed: please sign in with an already-connected Gmail account.';
+          return 'Unlock failed: please sign in with the configured owner Google account.';
         case 'reconnect_email_mismatch':
           return 'Reconnect failed: Google account did not match the selected inbox.';
         case 'invalid_oauth_state':
@@ -255,10 +299,11 @@ export default function App() {
     api
       .getMe()
       .then((me) => {
-        if (cancelled) return;
+        if (cancelled || sessionVersion !== sessionRecovery.current.version()) return;
         setOauthConfigured(Boolean(me.oauthConfigured));
 
         if (me.authenticated && me.locked) {
+          if (sessionStorage.getItem('dotv_pending_security_action') === 'lock') { sessionStorage.removeItem('dotv_pending_security_action'); securityPending.current = false; setSecurityAction(null); }
           setBackendAuthenticated(true);
           setIsSessionLocked(true);
           setLockReason(me.lockReason ?? 'Session locked');
@@ -275,10 +320,20 @@ export default function App() {
         }
 
         if (me.authenticated && !me.locked) {
+          // A reload after an unconfirmed lock/logout must never silently enter.
+          const pending = sessionStorage.getItem('dotv_pending_security_action');
+          if (pending === 'lock' || pending === 'logout') {
+            setSecurityAction(pending); setBackendAuthenticated(true); setIsSessionLocked(false);
+            setLoginAuthError(`${pending === 'lock' ? 'Lock' : 'Logout'} was not confirmed. Retry to continue.`);
+            setRoute('login'); return;
+          }
           setBackendAuthenticated(true);
           setIsSessionLocked(false);
           const mappedAccounts = me.accounts.map(mapApiAccountToAccount);
           setAccounts(mappedAccounts);
+          void api.getAutoLock().then(value => {
+            if (!cancelled && sessionVersion === sessionRecovery.current.version() && settingsVersion === settingsRevision.current) setSettings(prev => ({...prev, autoLockMinutes:value.autoLockMinutes}));
+          }).catch(() => { if (!cancelled) showToast('Could not load auto-lock setting', 'error'); });
 
           setEmails([]);
 
@@ -320,6 +375,7 @@ export default function App() {
         }
 
         // Unauthenticated on backend
+        sessionStorage.removeItem('dotv_pending_security_action'); securityPending.current = false; setSecurityAction(null);
         setBackendAuthenticated(false);
         setIsSessionLocked(false);
         if (authError) {
@@ -349,51 +405,35 @@ export default function App() {
     };
   }, [showToast]);
 
-  const handleLock = useCallback(
-    (reason?: string) => {
-      try {
-        sessionStorage.removeItem('dotv_unlocked');
-      } catch {
-        // ignore
+  const performSecurityAction = useCallback((action:'lock' | 'logout', reason?:string) => {
+    const version = ++securityVersion.current;
+    securityPending.current = true; sessionRecovery.current.invalidate();
+    try { sessionStorage.setItem('dotv_pending_security_action',action); sessionStorage.removeItem('dotv_unlocked'); } catch {}
+    setSecurityAction(action); setSessionRecovering(true);
+    inboxGeneration.current++; setIsRefreshing(false); setEmails([]); setStarredEmails([]);
+    setAutoCompleteOAuth(false); setEnteredFromLoading(false); setMobileReadingOpen(false); setMobileDrawerOpen(false); setRoute('login');
+    setLoginAuthError(`${action === 'lock' ? 'Lock' : 'Logout'} pending confirmation.`);
+    securityQueue.current = securityQueue.current.then(async () => {
+      const outcome = await executeSecurityAction(action, {
+        lock: () => api.lockSession(reason), logout: api.logout, me: api.getMe,
+      });
+      if (version !== securityVersion.current) return;
+      if (outcome.kind !== 'unconfirmed') {
+        try {sessionStorage.removeItem('dotv_pending_security_action');} catch {}
+        securityPending.current = false; setSecurityAction(null); setBackendAuthenticated(outcome.kind === 'locked'); setIsSessionLocked(outcome.kind === 'locked');
+        setLockReason(outcome.kind === 'locked' ? (outcome.lockReason ?? reason ?? 'Session locked') : null);
+        if (outcome.kind === 'logged_out') setAccounts([]);
+        setLoginAuthError(null);
+      } else {
+        setIsSessionLocked(false);
+        if (outcome.authenticated !== undefined) setBackendAuthenticated(outcome.authenticated);
+        setLoginAuthError(`${action === 'lock' ? 'Lock' : 'Logout'} could not be confirmed. Retry to continue.`);
       }
-      if (backendAuthenticated) {
-        setIsSessionLocked(true);
-        void api.lockSession(reason).catch(() => {
-          // ignore network errors during lock
-        });
-      }
-      setAutoCompleteOAuth(false);
-      setEnteredFromLoading(false);
-      setLockReason(reason ?? 'Session locked');
-      setMobileReadingOpen(false);
-      setMobileDrawerOpen(false);
-      setRoute('login');
-    },
-    [backendAuthenticated]
-  );
-
-  const handleLogout = useCallback(() => {
-    try {
-      sessionStorage.removeItem('dotv_unlocked');
-    } catch {
-      // ignore
-    }
-    void api.logout().catch(() => {
-      // ignore
+      setSessionRecovering(false);
     });
-    setBackendAuthenticated(false);
-    setIsSessionLocked(false);
-    setEmails([]);
-    setStarredEmails([]);
-    setAccounts([]);
-    setAutoCompleteOAuth(false);
-    setEnteredFromLoading(false);
-    setLockReason(null);
-    setLoginAuthError(null);
-    setMobileReadingOpen(false);
-    setMobileDrawerOpen(false);
-    setRoute('login');
   }, []);
+  const handleLock = useCallback((reason?:string) => performSecurityAction('lock',reason),[performSecurityAction]);
+  const handleLogout = useCallback(() => performSecurityAction('logout'),[performSecurityAction]);
 
   // Inactivity auto-lock timer
   useEffect(() => {
@@ -402,7 +442,14 @@ export default function App() {
     }
 
     let timerId: number;
-    const resetTimer = () => {
+    let lastHeartbeat = 0;
+    const resetTimer = (event?: Event) => {
+      // Only genuine user input, never timer ticks or background refreshes,
+      // may extend server activity. Throttle to one request per minute.
+      if (event?.isTrusted && backendAuthenticated && !isSessionLocked && Date.now() - lastHeartbeat >= 60_000) {
+        lastHeartbeat = Date.now();
+        void api.recordActivity().catch(() => {});
+      }
       window.clearTimeout(timerId);
       timerId = window.setTimeout(() => {
         handleLock(`Locked after ${settings.autoLockMinutes}m of inactivity`);
@@ -417,14 +464,13 @@ export default function App() {
       window.clearTimeout(timerId);
       events.forEach((ev) => window.removeEventListener(ev, resetTimer));
     };
-  }, [handleLock, route, settings.autoLockMinutes]);
+  }, [handleLock, route, settings.autoLockMinutes, backendAuthenticated, isSessionLocked]);
 
   const totalUnreadCount = useMemo(() => {
     const connectedIds = new Set(accounts.map((a) => a.id));
     return emails.filter((e) => connectedIds.has(e.accountId) && e.unread).length;
   }, [accounts, emails]);
 
-  const inboxGeneration = useRef(0);
   const refreshMessages = useCallback(async (background = false) => {
     if (!backendAuthenticated || isSessionLocked) return;
     const generation = ++inboxGeneration.current;
@@ -454,7 +500,6 @@ export default function App() {
       setInboxError(err instanceof ApiError ? err.message : 'Could not reach Gmail. Retry.');
       setInboxCondition(navigator.onLine ? 'connection-error' : 'offline');
       setSyncLabel('Sync unavailable');
-      if (err instanceof ApiError && (err.status === 401 || err.status === 423)) setRoute('login');
       if (!background) showToast('Could not refresh inbox', 'error');
     } finally { if (generation === inboxGeneration.current) setIsRefreshing(false); }
   }, [backendAuthenticated, isSessionLocked, inboxDisplayMode, selectedAccountId, showToast, accounts]);
@@ -641,26 +686,23 @@ export default function App() {
 
   const handleRemoveAccount = useCallback(
     (id: string) => {
-      if (backendAuthenticated) {
-        void api
-          .deleteAccount(id)
-          .then(() => {
-            setAccounts((prev) => prev.filter((acc) => acc.id !== id));
-            showToast('Account removed', 'info');
-          })
-          .catch((err: unknown) => {
-            if (err instanceof ApiError && err.status === 423) {
-              handleLock('Session locked');
-              return;
-            }
-            showToast('Could not remove account', 'error');
-          });
+      if (!backendAuthenticated) {
+        showToast('Sign in to remove an account', 'error');
         return;
       }
-      setAccounts((prev) => prev.filter((acc) => acc.id !== id));
-      showToast('Account removed', 'info');
+      void executeAccountRemoval(id, { remove: api.deleteAccount, list: api.listAccounts }).then(outcome => {
+        if (outcome === 'removed') {
+          setAccounts(prev => prev.filter(acc => acc.id !== id));
+          showToast('Account removed', 'info');
+        } else if (outcome === 'not_removed') {
+          showToast('Could not remove account', 'error');
+        } else if (outcome === 'unconfirmed') {
+          showToast('Removal could not be confirmed. Reload or retry.', 'error');
+        }
+        // session_changed is already handled by the API's global recovery.
+      });
     },
-    [backendAuthenticated, handleLock, showToast]
+    [backendAuthenticated, showToast]
   );
 
   const handleAddAccount = useCallback(
@@ -718,8 +760,18 @@ export default function App() {
   );
 
   const handleUpdateSettings = useCallback((partial: Partial<AppSettings>) => {
-    setSettings((prev) => ({ ...prev, ...partial }));
-  }, []);
+    const {autoLockMinutes, ...other} = partial;
+    setSettings(prev => ({...prev,...other}));
+    if (autoLockMinutes !== undefined) {
+      settingsRevision.current++;
+      settingsWrites.current = settingsWrites.current.then(async () => {
+        try {
+          const value = await api.updateAutoLock(autoLockMinutes);
+          setSettings(prev => ({...prev,autoLockMinutes:value.autoLockMinutes}));
+        } catch { showToast('Could not save auto-lock setting', 'error'); }
+      });
+    }
+  }, [showToast]);
 
   useEffect(() => {
     const onHashChange = () => {
@@ -889,6 +941,8 @@ export default function App() {
               autoCompleteOAuth={autoCompleteOAuth}
               motionMode={effectiveMotion}
               onStartOAuthRedirect={() => {
+                if (sessionRecovering) return false;
+                if (securityAction) { performSecurityAction(securityAction); return false; }
                 if (!oauthConfigured) return false;
                 if (isSessionLocked) {
                   window.location.assign(api.unlockStartUrl());
@@ -898,7 +952,7 @@ export default function App() {
                 return true;
               }}
               onConfirmOAuthSession={() => {
-                if (!backendAuthenticated || isSessionLocked) {
+                if (!backendAuthenticated || isSessionLocked || securityAction || sessionRecovering || securityPending.current) {
                   return false;
                 }
                 return true;
