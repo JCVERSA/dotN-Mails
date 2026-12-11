@@ -79,7 +79,7 @@ export function mapApiMessageToEmailMessage(
   now: Date = new Date()
 ): EmailMessage {
   return {
-    id: api.id,
+    id: `${api.accountId}:${api.id}`,
     accountId: api.accountId,
     sender: api.senderName,
     senderEmail: api.senderEmail,
@@ -107,6 +107,7 @@ export function mapApiMessageDetailToEmailMessage(
   return {
     ...mapApiMessageToEmailMessage(api, now),
     body: splitBody(api.bodyText, api.snippet),
-    attachments: api.attachments.map((a) => ({ name: a.name, size: a.size })),
+    bodyHtml: api.bodyHtml ?? null,
+    attachments: api.attachments.map((a) => ({ name: a.name, size: a.size, contentType: a.contentType })),
   };
 }

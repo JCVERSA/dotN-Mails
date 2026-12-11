@@ -237,36 +237,46 @@ export function deleteAccount(id: string): Promise<void> {
 // ---------------------------------------------------------------------------
 
 export function listMessages(
-  params: ListMessagesParams = {}
+  params: ListMessagesParams = {}, background = false
 ): Promise<ListMessagesResponse> {
-  return request<ListMessagesResponse>(`/messages${toQuery(params)}`);
+  return request<ListMessagesResponse>(`/messages${toQuery(params)}`, background ? {headers: {'x-background-request': 'true'}} : undefined);
 }
 
+function messagePath(id: string): string {
+  const colon = id.indexOf(':');
+  if (colon < 1) throw new Error('Invalid message identity');
+  return `/messages/${encodeURIComponent(id.slice(0, colon))}/${encodeURIComponent(id.slice(colon + 1))}`;
+}
 export function getMessage(id: string): Promise<ApiMessageDetail> {
-  return request<ApiMessageDetail>(`/messages/${encodeURIComponent(id)}`);
+  return request<ApiMessageDetail>(messagePath(id));
 }
-
-/** Local-only: marks read in the app cache; never touches Gmail. */
 export function markMessageRead(id: string): Promise<void> {
-  return request<void>(`/messages/${encodeURIComponent(id)}/read`, {
-    method: 'POST',
-  });
+  return request<void>(`${messagePath(id)}/state`, json('PATCH', {isRead: true}));
+}
+export function setMessageStar(id: string, isStarred: boolean): Promise<void> {
+  return request<void>(`${messagePath(id)}/state`, json('PATCH', {isStarred}));
+}
+export function toggleMessageStar(id: string): Promise<{starred:boolean}> {
+  return Promise.reject(new Error('Use explicit star state'));
 }
 
-/** Local-only: toggles the app-local star; never touches Gmail labels. */
-export function toggleMessageStar(id: string): Promise<{ starred: boolean }> {
-  return request<{ starred: boolean }>(
-    `/messages/${encodeURIComponent(id)}/star`,
-    { method: 'POST' }
-  );
+export function listStarred(cursor?: string): Promise<ListMessagesResponse> {
+  return request<ListMessagesResponse>(`/starred${toQuery({ limit:100, cursor })}`);
+}
+
+export function searchMessages(q: string, accountId?: string, cursor?: string, signal?: AbortSignal, background = false): Promise<ListMessagesResponse & {failedAccounts:string[]}> {
+  const params = new URLSearchParams({q});
+  if (accountId) params.set('accountId', accountId);
+  if (cursor) params.set('cursor', cursor);
+  return request(`/search?${params}`, {signal, ...(background ? {headers: {'x-background-request': 'true'}} : {})});
 }
 
 // ---------------------------------------------------------------------------
 // Sync & codes
 // ---------------------------------------------------------------------------
 
-export function syncMessages(accountId?: string): Promise<SyncResponse> {
-  return request<SyncResponse>('/sync', json('POST', { accountId }));
+export function syncMessages(accountId?: string, background = false): Promise<SyncResponse> {
+  return request<SyncResponse>('/sync', {...json('POST', { accountId }), ...(background ? {headers: {'x-background-request': 'true'}} : {})});
 }
 
 /** Verification-code / auth-link feed for the utility rail. */

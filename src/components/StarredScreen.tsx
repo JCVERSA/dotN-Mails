@@ -14,6 +14,10 @@ interface StarredScreenProps {
   searchQuery?: string;
   onClearSearch?: () => void;
   onToggleStar: (id: string) => void;
+  onLoadMore: () => void;
+  canLoadMore: boolean;
+  loadingMore: boolean;
+  onSelectEmail: (id: string) => void;
   onNavigate: (route: AppRoute) => void;
   onShowToast: (msg: string, tone?: ToastTone) => void;
   motionMode?: EffectiveMotionMode;
@@ -25,6 +29,10 @@ export function StarredScreen({
   searchQuery = '',
   onClearSearch,
   onToggleStar,
+  onLoadMore,
+  canLoadMore,
+  loadingMore,
+  onSelectEmail,
   onNavigate,
   onShowToast,
   motionMode = 'full',
@@ -65,6 +73,8 @@ export function StarredScreen({
     () => starredEmails.find((e) => e.id === selectedId) ?? null,
     [selectedId, starredEmails]
   );
+
+  useEffect(() => { if (selectedId) onSelectEmail(selectedId); }, [selectedId, onSelectEmail]);
 
   const copyText = (value: string, toastMessage: string) => {
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -134,8 +144,9 @@ export function StarredScreen({
               <div className="w-14 h-14 rounded-xl bg-surface-container/70 flex items-center justify-center text-outline">
                 <AppIcon icon={Star} size={26} />
               </div>
+              {canLoadMore && <button type="button" onClick={onLoadMore} disabled={loadingMore} className="px-4 py-2 rounded-md bg-surface-container text-primary">{loadingMore ? 'Loading…' : 'Load more starred messages'}</button>}
               <h2 className="font-body text-title-lg text-on-surface">
-                {trimmedQuery ? 'No matching starred messages' : 'No starred messages'}
+                {loadingMore ? 'Loading starred messages…' : trimmedQuery ? 'No matching starred messages' : 'No starred messages'}
               </h2>
               <p className="font-body text-body-md text-on-surface-variant max-w-xs">
                 {trimmedQuery
@@ -306,6 +317,7 @@ export function StarredScreen({
                   );
                 })}
               </AnimatePresence>
+              {canLoadMore && <li className="p-4"><button type="button" onClick={onLoadMore} disabled={loadingMore} className="px-4 py-2 rounded-md bg-surface-container text-primary">{loadingMore ? 'Loading…' : 'Load more starred messages'}</button></li>}
             </motion.ul>
           )}
         </AnimatePresence>

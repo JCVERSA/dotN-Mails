@@ -49,6 +49,7 @@ export interface Account {
 export interface Attachment {
   name: string;
   size: string;
+  contentType?: string;
 }
 
 export interface AuthLink {
@@ -71,6 +72,7 @@ export interface EmailMessage {
   otp: string | null;
   authLink: AuthLink | null;
   body: string[];
+  bodyHtml?: string | null;
   attachments: Attachment[];
 }
 

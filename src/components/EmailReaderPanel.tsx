@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { isolatedEmailDocument, sanitizeEmailHtml } from '../lib/sanitizeEmail';
 import {
   ArrowLeft,
   Check,
@@ -96,6 +97,8 @@ export function EmailReaderPanel({
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [previewAttachment]);
+
+  const htmlDocument = useMemo(() => message?.bodyHtml ? isolatedEmailDocument(sanitizeEmailHtml(message.bodyHtml)) : null, [message?.bodyHtml]);
 
   const contentVariants = getPanelContentVariants(motionMode);
   const fastTransition = getMotionTransition(motionMode, 'fast');
@@ -342,7 +345,7 @@ export function EmailReaderPanel({
                 {accountEmail}
               </span>
               <span className="text-outline">Security</span>
-              <span className="text-success">TLS · Signed by {domain}</span>
+              <span className="text-success">Email security not verified</span>
             </motion.div>
           )}
         </AnimatePresence>
@@ -406,11 +409,11 @@ export function EmailReaderPanel({
             <button
               type="button"
               onClick={() =>
-                onShowToast(`Opened "${message.authLink!.label}" in private session`, 'info')
+                copyText(message.authLink!.url, 'Authentication link copied')
               }
               className="dvm-btn min-h-[38px] inline-flex items-center gap-gutter-xs px-3.5 py-2 rounded-lg bg-secondary-container/85 text-primary hover:bg-primary hover:text-on-primary font-body text-label-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary shrink-0 cursor-pointer whitespace-nowrap"
             >
-              <span>{message.authLink.label}</span>
+              <span>Copy link</span>
               <span className="inline-flex items-center justify-center">
                 <AppIcon icon={ExternalLink} size="inline" />
               </span>
@@ -418,18 +421,18 @@ export function EmailReaderPanel({
           </div>
         )}
 
-        <article className="max-w-prose flex flex-col gap-gutter-md text-on-surface">
+        {htmlDocument ? <iframe title="Email content (isolated; remote content blocked)" sandbox="" referrerPolicy="no-referrer" srcDoc={htmlDocument} className="w-full min-h-[420px] border-0" /> : <article className="max-w-prose flex flex-col gap-gutter-md text-on-surface">
           {message.body.map((paragraph, idx) => (
             <p key={idx} className="font-body text-body-lg text-on-surface/95 text-pretty">
               {paragraph}
             </p>
           ))}
-        </article>
+        </article>}
 
         {message.attachments.length > 0 && (
           <div className="pt-gutter-lg border-t border-outline-variant/30 flex flex-col gap-gutter-sm">
             <span className="font-body text-label-md text-on-surface-variant">
-              Attachments ({message.attachments.length})
+              Attachments ({message.attachments.length}) · Downloads not supported
             </span>
             <div className="flex flex-wrap gap-gutter-sm">
               {message.attachments.map((att) => (
@@ -445,7 +448,7 @@ export function EmailReaderPanel({
                     attachmentTimerRef.current = window.setTimeout(() => {
                       setLoadingAttachmentName((cur) => (cur === att.name ? null : cur));
                       setPreviewAttachment(att);
-                      onShowToast(`Previewing ${att.name}`, 'info');
+                      onShowToast(`Attachment metadata: ${att.name}`, 'info');
                     }, 260);
                   }}
                   className="dvm-btn inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-lg bg-surface-container/75 hover:bg-surface-container-high text-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary cursor-pointer"
@@ -454,7 +457,7 @@ export function EmailReaderPanel({
                   <div className="flex flex-col text-left">
                     <span className="font-body text-label-md text-on-surface">{att.name}</span>
                     <span className="font-body text-body-sm text-outline tabular-nums">
-                      {att.size}
+                      {att.size}{att.contentType ? ` · ${att.contentType}` : ''}
                     </span>
                   </div>
                 </button>
@@ -487,10 +490,10 @@ export function EmailReaderPanel({
                 >
                   <div className="flex flex-col gap-0.5 min-w-0">
                     <span className="font-body text-label-md text-primary truncate">
-                      Attachment preview · {previewAttachment.name}
+                      Attachment information · {previewAttachment.name}
                     </span>
                     <span className="font-body text-body-sm text-on-surface-variant tabular-nums">
-                      File size: {previewAttachment.size} · Verified read-only preview
+                      File size: {previewAttachment.size} · Metadata only
                     </span>
                   </div>
                   <button

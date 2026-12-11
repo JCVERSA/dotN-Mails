@@ -1,4 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import * as api from '../lib/api';
+import { ApiError } from '../lib/api';
+import { mapApiMessageDetailToEmailMessage, mapApiMessageToEmailMessage } from '../lib/mappers';
 import { Copy, KeyRound, Link2, MailOpen, Search, SearchX, Star, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import type { EffectiveMotionMode } from '../motion/tokens';
@@ -15,6 +18,7 @@ interface SearchScreenProps {
   query: string;
   onQueryChange: (q: string) => void;
   onToggleStar: (id: string) => void;
+  onSelectEmail: (id: string) => void;
   onShowToast: (msg: string, tone?: ToastTone) => void;
   motionMode?: EffectiveMotionMode;
 }
@@ -32,6 +36,7 @@ export function SearchScreen({
   query,
   onQueryChange,
   onToggleStar,
+  onSelectEmail,
   onShowToast,
   motionMode = 'full',
 }: SearchScreenProps) {
@@ -39,6 +44,12 @@ export function SearchScreen({
   const [selectedId, setSelectedId] = useState<string | null>(emails[0]?.id ?? null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
+  const [results, setResults] = useState<EmailMessage[]>([]);
+  const [cursor, setCursor] = useState<string | null>(null);
+  const [searchError, setSearchError] = useState<string | null>(null);
+  const [retryVersion, setRetryVersion] = useState(0);
+  const activeRequest = useRef<AbortController | null>(null);
+  const generation = useRef(0);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const searchTimerRef = useRef<number | null>(null);
 
@@ -54,14 +65,34 @@ export function SearchScreen({
     };
   }, []);
 
-  const triggerSearchPulse = () => {
-    if (searchTimerRef.current) {
-      window.clearTimeout(searchTimerRef.current);
-    }
+  const triggerSearchPulse = () => {};
+  useEffect(() => {
+    const current = ++generation.current;
+    activeRequest.current?.abort();
+    setResults([]); setCursor(null); setSearchError(null); setSelectedId(null);
+    if (!query.trim()) { setIsSearching(false); return; }
+    const controller = new AbortController(); activeRequest.current = controller;
     setIsSearching(true);
-    searchTimerRef.current = window.setTimeout(() => {
-      setIsSearching(false);
-    }, 320);
+    const timer = window.setTimeout(() => {
+      void api.searchMessages(query.trim(), scope === 'all' ? undefined : scope, undefined, controller.signal)
+        .then(page => { if (generation.current !== current) return; setResults(page.messages.map(m => mapApiMessageToEmailMessage(m))); setCursor(page.nextCursor); if(page.failedAccounts.length) setSearchError('Some accounts could not be searched. Select an account or use Load more to retry.'); })
+        .catch((err) => { if (!controller.signal.aborted && generation.current === current) setSearchError(err instanceof ApiError ? err.message : 'Search unavailable. Please try again.'); })
+        .finally(() => { if (generation.current === current) setIsSearching(false); });
+    }, 350);
+    return () => { window.clearTimeout(timer); controller.abort(); };
+  }, [query,scope,retryVersion]);
+  const loadMore = () => {
+    if (!cursor || isSearching) return;
+    const current=generation.current; const controller=new AbortController(); activeRequest.current=controller; setIsSearching(true);
+    void api.searchMessages(query.trim(),scope === 'all' ? undefined : scope,cursor,controller.signal).then(page=>{
+      if(generation.current !== current) return;
+      setResults(prev => { const ids=new Set(prev.map(m=>m.id)); return [...prev,...page.messages.map(m=>mapApiMessageToEmailMessage(m)).filter(m=>!ids.has(m.id))]; });
+      setCursor(page.nextCursor); if(page.failedAccounts.length) setSearchError('Some accounts could not be searched. Select an account or use Load more to retry.');
+    }).catch((err)=> {if(!controller.signal.aborted && generation.current===current) setSearchError(err instanceof ApiError ? err.message : 'Could not load more results.');}).finally(()=>{if(generation.current===current) setIsSearching(false);});
+  };
+  const toggleResultStar = (id:string) => {
+    const item=results.find(m=>m.id===id); if(!item) return;
+    void api.setMessageStar(id,!item.starred).then(()=>setResults(prev=>prev.map(m=>m.id===id?{...m,starred:!item.starred}:m))).catch(()=>onShowToast('Could not update star','error'));
   };
 
   const accountMap = useMemo(() => {
@@ -70,23 +101,7 @@ export function SearchScreen({
     return map;
   }, [accounts]);
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return emails.filter((item) => {
-      const matchesScope = scope === 'all' || item.accountId === scope;
-      const matchesQuery =
-        !q ||
-        [
-          item.sender,
-          item.senderEmail,
-          item.subject,
-          item.preview,
-          item.otp ?? '',
-          ...item.body,
-        ].some((field) => field.toLowerCase().includes(q));
-      return matchesScope && matchesQuery;
-    });
-  }, [emails, query, scope]);
+  const filtered = results;
 
   useEffect(() => {
     if (filtered.length > 0 && (!selectedId || !filtered.some((m) => m.id === selectedId))) {
@@ -100,6 +115,18 @@ export function SearchScreen({
     () => filtered.find((e) => e.id === selectedId) ?? null,
     [filtered, selectedId]
   );
+
+  useEffect(() => {
+    if (!selectedId) return;
+    let cancelled=false;
+    void api.getMessage(selectedId).then(message=>{
+      if(cancelled) return;
+      const mapped=mapApiMessageDetailToEmailMessage(message);
+      setResults(prev=>prev.map(m=>m.id===selectedId?{...mapped,starred:m.starred,unread:false}:m));
+      return api.markMessageRead(selectedId);
+    }).catch(()=> {if(!cancelled) onShowToast('Could not load message','error');});
+    return ()=>{cancelled=true;};
+  }, [selectedId]);
 
   const copyText = (value: string, message: string) => {
     if (navigator.clipboard && window.isSecureContext) {
@@ -230,6 +257,7 @@ export function SearchScreen({
         </header>
 
         <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain pb-20 md:pb-0">
+          {searchError && <div role="alert" className="p-3 text-error">{searchError} <button type="button" onClick={() => setRetryVersion(v => v + 1)} className="underline cursor-pointer">Retry search</button></div>}
           <AnimatePresence mode="wait" initial={false}>
             {!filtered.length ? (
               <motion.div
@@ -243,7 +271,7 @@ export function SearchScreen({
                 <div className="w-14 h-14 rounded-xl bg-surface-container/70 flex items-center justify-center text-outline">
                   <AppIcon icon={SearchX} size={26} />
                 </div>
-                <h2 className="font-body text-title-lg text-on-surface">No search results</h2>
+                <h2 className="font-body text-title-lg text-on-surface">{isSearching ? 'Searching Gmail…' : query.trim() ? 'No search results' : 'Search Gmail'}</h2>
                 <p className="font-body text-body-md text-on-surface-variant max-w-xs">
                   No messages matched &ldquo;{query}&rdquo; in this scope.
                 </p>
@@ -329,7 +357,7 @@ export function SearchScreen({
                                 id: 'toggle-star',
                                 label: item.starred ? 'Remove star' : 'Star message',
                                 icon: Star,
-                                onSelect: () => onToggleStar(item.id),
+                                onSelect: () => toggleResultStar(item.id),
                               },
                               ...(item.otp
                                 ? [
@@ -383,6 +411,7 @@ export function SearchScreen({
               </motion.ul>
             )}
           </AnimatePresence>
+          {cursor && <button type="button" disabled={isSearching} onClick={loadMore} className="m-4 px-4 py-2 rounded-md bg-surface-container text-primary">{isSearching ? 'Loading…' : 'Load more'}</button>}
         </div>
       </section>
 
@@ -397,7 +426,7 @@ export function SearchScreen({
         <EmailReaderPanel
           message={selectedEmail}
           account={selectedEmail ? accountMap.get(selectedEmail.accountId) : undefined}
-          onToggleStar={onToggleStar}
+          onToggleStar={toggleResultStar}
           onMobileBack={() => setMobileOpen(false)}
           mobileBackLabel="Search"
           onShowToast={onShowToast}

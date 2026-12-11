@@ -16,8 +16,6 @@ import { Toast } from './components/Toast';
 import { TopBar } from './components/TopBar';
 import type { InboxDisplayMode } from './components/uiverse/InboxModeSelector';
 import {
-  INITIAL_ACCOUNTS,
-  INITIAL_EMAILS,
   INITIAL_SETTINGS,
 } from './data/initialData';
 import {
@@ -27,7 +25,7 @@ import {
 } from './data/logoVariants';
 import * as api from './lib/api';
 import { ApiError } from './lib/api';
-import { mapApiAccountToAccount } from './lib/mappers';
+import { mapApiAccountToAccount, mapApiMessageDetailToEmailMessage, mapApiMessageToEmailMessage } from './lib/mappers';
 import { getPageVariants } from './motion/tokens';
 import { useEffectiveMotion } from './motion/useMotionPreference';
 import {
@@ -58,19 +56,21 @@ export default function App() {
       if (window.location.hash === '#icons') {
         return 'icons';
       }
-      const signedIn = sessionStorage.getItem('dotv_unlocked') === 'true';
-      return signedIn ? 'inbox' : 'login';
+      // Wait for server authentication before exposing any mailbox view.
+      return 'login';
     } catch {
       return 'login';
     }
   });
 
-  const [accounts, setAccounts] = useState<Account[]>(() =>
-    readStorage('dotv_accounts', INITIAL_ACCOUNTS)
-  );
-  const [emails, setEmails] = useState<EmailMessage[]>(() =>
-    readStorage('dotv_emails', INITIAL_EMAILS)
-  );
+  // Never hydrate real sessions from legacy mock/localStorage data.
+  const [accounts, setAccounts] = useState<Account[]>([]);
+  const [emails, setEmails] = useState<EmailMessage[]>([]);
+  const [starredEmails, setStarredEmails] = useState<EmailMessage[]>([]);
+  const [starredCursor, setStarredCursor] = useState<string | null>(null);
+  const [starredLoading, setStarredLoading] = useState(false);
+  const [nextInboxCursor, setNextInboxCursor] = useState<string | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [settings, setSettings] = useState<AppSettings>(() => {
     const stored = readStorage<Partial<AppSettings>>('dotv_settings', {});
     return {
@@ -85,6 +85,7 @@ export default function App() {
   const effectiveMotion = useEffectiveMotion(settings.motionPreference);
 
   const [inboxCondition, setInboxCondition] = useState<InboxCondition>('normal');
+  const [inboxError, setInboxError] = useState<string | null>(null);
   const [inboxDisplayMode, setInboxDisplayMode] = useState<InboxDisplayMode>(() =>
     settings.defaultInboxMode === 'per-account' && accounts[0]?.id
       ? 'selected-account'
@@ -148,15 +149,6 @@ export default function App() {
     }
   }, [secondaryNavOpen]);
 
-  // Auto-refresh interval
-  useEffect(() => {
-    if (!settings.autoRefresh) return;
-    const intervalId = window.setInterval(() => {
-      setSyncLabel('Synced just now');
-    }, 60000);
-    return () => window.clearInterval(intervalId);
-  }, [settings.autoRefresh]);
-
   // Sync theme attribute on root element
   useEffect(() => {
     const root = document.documentElement;
@@ -193,14 +185,6 @@ export default function App() {
       // ignore
     }
   }, [accounts]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem('dotv_emails', JSON.stringify(emails));
-    } catch {
-      // ignore
-    }
-  }, [emails]);
 
   useEffect(() => {
     try {
@@ -296,20 +280,7 @@ export default function App() {
           const mappedAccounts = me.accounts.map(mapApiAccountToAccount);
           setAccounts(mappedAccounts);
 
-          // Keep Phase 1 mock inbox messages aligned with connected account IDs
-          if (mappedAccounts.length > 0) {
-            const firstId = mappedAccounts[0].id;
-            const secondId = (mappedAccounts[1] ?? mappedAccounts[0]).id;
-            const thirdId = (mappedAccounts[2] ?? mappedAccounts[0]).id;
-            setEmails((prev) =>
-              prev.map((m) => {
-                if (mappedAccounts.some((a) => a.id === m.accountId)) return m;
-                if (m.accountId === 'a2') return { ...m, accountId: secondId };
-                if (m.accountId === 'a3') return { ...m, accountId: thirdId };
-                return { ...m, accountId: firstId };
-              })
-            );
-          }
+          setEmails([]);
 
           if (authResult === 'authenticated' || authResult === 'unlocked') {
             setLockReason(null);
@@ -354,7 +325,7 @@ export default function App() {
         if (authError) {
           setLoginAuthError(formatOAuthError(authError));
           setRoute('login');
-        } else if (me.oauthConfigured) {
+        } else {
           try {
             sessionStorage.removeItem('dotv_unlocked');
           } catch {
@@ -366,7 +337,8 @@ export default function App() {
         }
       })
       .catch(() => {
-        // Backend unreachable (standalone preview): preserve local mock behavior
+        setRoute('login');
+        setLoginAuthError('Unable to reach the server. Please try again.');
         if (authError) {
           setLoginAuthError(formatOAuthError(authError));
         }
@@ -411,6 +383,9 @@ export default function App() {
     });
     setBackendAuthenticated(false);
     setIsSessionLocked(false);
+    setEmails([]);
+    setStarredEmails([]);
+    setAccounts([]);
     setAutoCompleteOAuth(false);
     setEnteredFromLoading(false);
     setLockReason(null);
@@ -449,59 +424,104 @@ export default function App() {
     return emails.filter((e) => connectedIds.has(e.accountId) && e.unread).length;
   }, [accounts, emails]);
 
-  const handleRefresh = useCallback(() => {
-    if (isRefreshing) return;
+  const inboxGeneration = useRef(0);
+  const refreshMessages = useCallback(async (background = false) => {
+    if (!backendAuthenticated || isSessionLocked) return;
+    const generation = ++inboxGeneration.current;
+    const scope = inboxDisplayMode === 'selected-account' && selectedAccountId ? selectedAccountId : undefined;
     setIsRefreshing(true);
-    setSyncLabel('Refreshing...');
-    window.setTimeout(() => {
-      setIsRefreshing(false);
-      setSyncLabel('Synced just now');
-      setInboxCondition((cur) => (cur !== 'normal' ? 'normal' : cur));
-      showToast('Inbox up to date', 'info');
-    }, 700);
-  }, [isRefreshing, showToast]);
+    try {
+      if (!scope && accounts.length > 8) {
+        setEmails([]); setNextInboxCursor(null); setInboxCondition('connection-error');
+        setInboxError('Unified inbox supports up to eight connected accounts. Select one account to continue.');
+        setSyncLabel('Select an account'); return;
+      }
+      const result = await api.syncMessages(scope, background);
+      const page = await api.searchMessages('in:inbox', scope, undefined, undefined, background);
+      if (generation !== inboxGeneration.current) return;
+      setEmails(page.messages.map(m => mapApiMessageToEmailMessage(m)));
+      setNextInboxCursor(page.nextCursor);
+      if (result.results?.some(r => !r.ok) || page.failedAccounts.length) {
+        setInboxCondition('connection-error');
+        const failed = new Set([...(result.results ?? []).filter(r => !r.ok).map(r => r.accountId), ...page.failedAccounts]);
+        const names = accounts.filter(a => failed.has(a.id)).map(a => a.name || a.email);
+        setInboxError(`Could not load ${names.join(', ') || 'some accounts'}. Retry, or select an account.`);
+        setSyncLabel('Some accounts could not sync');
+        if (!background) showToast(result.results?.find(r => !r.ok)?.error ?? 'Some accounts could not load messages.', 'error');
+      } else { setInboxError(null); setInboxCondition('normal'); setSyncLabel('Synced just now'); }
+    } catch (err) {
+      if (generation !== inboxGeneration.current) return;
+      setInboxError(err instanceof ApiError ? err.message : 'Could not reach Gmail. Retry.');
+      setInboxCondition(navigator.onLine ? 'connection-error' : 'offline');
+      setSyncLabel('Sync unavailable');
+      if (err instanceof ApiError && (err.status === 401 || err.status === 423)) setRoute('login');
+      if (!background) showToast('Could not refresh inbox', 'error');
+    } finally { if (generation === inboxGeneration.current) setIsRefreshing(false); }
+  }, [backendAuthenticated, isSessionLocked, inboxDisplayMode, selectedAccountId, showToast, accounts]);
+  const handleRefresh = useCallback(() => { void refreshMessages(); }, [refreshMessages]);
+  const loadMoreInbox = useCallback(() => {
+    if (!nextInboxCursor || loadingMore) return;
+    setLoadingMore(true);
+    const generation = inboxGeneration.current;
+    const scope = inboxDisplayMode === 'selected-account' && selectedAccountId ? selectedAccountId : undefined;
+    void api.searchMessages('in:inbox', scope, nextInboxCursor).then(page=>{
+      if (generation !== inboxGeneration.current) return;
+      setEmails(prev=>{const ids=new Set(prev.map(m=>m.id));return [...prev,...page.messages.map(m=>mapApiMessageToEmailMessage(m)).filter(m=>!ids.has(m.id))];});
+      setNextInboxCursor(page.nextCursor);
+      if (page.failedAccounts.length) showToast('Some accounts could not load more messages', 'error');
+    }).catch((err)=>showToast(err instanceof ApiError && err.code === 'invalid_page_token' ? 'Page expired. Refresh the inbox to restart.' : 'Could not load more messages','error')).finally(()=>setLoadingMore(false));
+  }, [nextInboxCursor,loadingMore,showToast,inboxDisplayMode,selectedAccountId]);
 
+  useEffect(() => {
+    if (!backendAuthenticated || isSessionLocked || route !== 'inbox') return;
+    void refreshMessages(true);
+  }, [backendAuthenticated, isSessionLocked, route, refreshMessages]);
+  useEffect(() => {
+    if (!backendAuthenticated || isSessionLocked || !settings.autoRefresh) return;
+    const timer = window.setInterval(() => { if (!document.hidden) void refreshMessages(true); }, 300000);
+    const visible = () => { if (!document.hidden) void refreshMessages(true); };
+    document.addEventListener('visibilitychange', visible);
+    return () => {window.clearInterval(timer); document.removeEventListener('visibilitychange',visible);};
+  }, [backendAuthenticated, isSessionLocked, settings.autoRefresh, refreshMessages]);
+  useEffect(() => {
+    if (route !== 'starred' || !backendAuthenticated || isSessionLocked) return;
+    let active = true;
+    setStarredLoading(true); setStarredCursor(null);
+    void api.listStarred().then(page => { if (active) { setStarredEmails(page.messages.map(m=>mapApiMessageToEmailMessage(m))); setStarredCursor(page.nextCursor); } })
+      .catch(() => { if (active) showToast('Could not load starred messages', 'error'); })
+      .finally(() => { if (active) setStarredLoading(false); });
+    return () => { active=false; };
+  }, [route, backendAuthenticated, isSessionLocked, showToast]);
+  const loadMoreStarred = useCallback(() => {
+    if (!starredCursor || starredLoading) return;
+    setStarredLoading(true);
+    void api.listStarred(starredCursor).then(page => {
+      setStarredEmails(prev => {const ids=new Set(prev.map(m=>m.id)); return [...prev,...page.messages.map(m=>mapApiMessageToEmailMessage(m)).filter(m=>!ids.has(m.id))];});
+      setStarredCursor(page.nextCursor);
+    }).catch(() => showToast('Could not load more starred messages', 'error')).finally(() => setStarredLoading(false));
+  }, [starredCursor, starredLoading, showToast]);
   const handleSelectEmail = useCallback((id: string) => {
-    setEmails((prev) =>
-      prev.map((m) => (m.id === id && m.unread ? { ...m, unread: false } : m))
-    );
-  }, []);
-
-  const handleMarkAllRead = useCallback(
-    (accountId?: string) => {
-      setEmails((prev) =>
-        prev.map((m) => {
-          if (!m.unread) return m;
-          if (!accountId || accountId === 'all' || m.accountId === accountId) {
-            return { ...m, unread: false };
-          }
-          return m;
-        })
-      );
-      showToast('Marked messages as read', 'success');
-    },
-    [showToast]
-  );
-
-  const handleToggleStar = useCallback(
-    (id: string) => {
-      let nextStarred = false;
-      setEmails((prev) =>
-        prev.map((m) => {
-          if (m.id === id) {
-            nextStarred = !m.starred;
-            return { ...m, starred: nextStarred };
-          }
-          return m;
-        })
-      );
-      showToast(
-        nextStarred ? 'Added to Starred' : 'Removed from Starred',
-        nextStarred ? 'success' : 'info'
-      );
-    },
-    [showToast]
-  );
+    void api.getMessage(id).then(detail => {
+      const mapped = mapApiMessageDetailToEmailMessage(detail);
+      setEmails(prev => prev.map(m => m.id === id ? {...mapped, unread:false, starred:m.starred} : m));
+      setStarredEmails(prev => prev.map(m => m.id === id ? {...mapped, unread:false, starred:m.starred} : m));
+      return api.markMessageRead(id);
+    }).catch(() => showToast('Could not load message', 'error'));
+  }, [showToast]);
+  const handleMarkAllRead = useCallback((accountId?: string) => {
+    const pending = emails.filter(m => m.unread && (!accountId || accountId === 'all' || m.accountId === accountId));
+    void Promise.all(pending.map(m => api.markMessageRead(m.id))).then(() => {
+      const ids = new Set(pending.map(m => m.id)); setEmails(prev => prev.map(m => ids.has(m.id) ? {...m, unread:false}:m));
+      showToast('Marked messages as read locally', 'success');
+    }).catch(() => showToast('Could not update messages', 'error'));
+  }, [emails, showToast]);
+  const handleToggleStar = useCallback((id: string) => {
+    const message = emails.find(m => m.id === id) ?? starredEmails.find(m => m.id === id); if (!message) return;
+    void api.setMessageStar(id, !message.starred).then(() => {
+      setEmails(prev => prev.map(m => m.id === id ? {...m, starred:!message.starred}:m));
+      setStarredEmails(prev => prev.map(m => m.id === id ? {...m, starred:!message.starred}:m));
+    }).catch(() => showToast('Could not update star', 'error'));
+  }, [emails, starredEmails, showToast]);
 
   const handleRenameAccount = useCallback(
     (id: string, name: string) => {
@@ -758,6 +778,7 @@ export default function App() {
             emails={emails}
             settings={settings}
             inboxCondition={inboxCondition}
+            inboxError={inboxError}
             displayMode={inboxDisplayMode}
             onChangeDisplayMode={setInboxDisplayMode}
             selectedAccountId={selectedAccountId}
@@ -768,6 +789,9 @@ export default function App() {
             onClearSearch={() => setSearchQuery('')}
             isRefreshing={isRefreshing}
             onRefresh={handleRefresh}
+            onLoadMore={loadMoreInbox}
+            canLoadMore={!!nextInboxCursor}
+            loadingMore={loadingMore}
             onSetInboxCondition={setInboxCondition}
             onSelectEmail={handleSelectEmail}
             onMarkAllRead={handleMarkAllRead}
@@ -783,8 +807,12 @@ export default function App() {
       case 'starred':
         return (
           <StarredScreen
+            onLoadMore={loadMoreStarred}
+            canLoadMore={!!starredCursor}
+            loadingMore={starredLoading}
+            onSelectEmail={handleSelectEmail}
             accounts={accounts}
-            emails={emails}
+            emails={starredEmails}
             searchQuery={searchQuery}
             onClearSearch={() => setSearchQuery('')}
             onToggleStar={handleToggleStar}
@@ -796,6 +824,7 @@ export default function App() {
       case 'search':
         return (
           <SearchScreen
+            onSelectEmail={handleSelectEmail}
             accounts={accounts}
             emails={emails}
             query={searchQuery}
@@ -869,7 +898,7 @@ export default function App() {
                 return true;
               }}
               onConfirmOAuthSession={() => {
-                if (oauthConfigured && !backendAuthenticated) {
+                if (!backendAuthenticated || isSessionLocked) {
                   return false;
                 }
                 return true;

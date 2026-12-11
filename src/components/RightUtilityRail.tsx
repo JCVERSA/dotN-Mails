@@ -201,9 +201,9 @@ export function RightUtilityRail({
                               <button
                                 type="button"
                                 onClick={() =>
-                                  onShowToast(
-                                    `Opened "${item.authLink!.label}" in private session`,
-                                    'info'
+                                  void navigator.clipboard?.writeText(item.authLink!.url).then(
+                                    () => onShowToast('Authentication link copied', 'success'),
+                                    () => onShowToast('Could not copy link', 'error')
                                   )
                                 }
                                 className="dvm-btn w-full inline-flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md bg-surface-container-high/75 hover:bg-primary/15 text-on-surface-variant hover:text-primary font-body text-label-sm cursor-pointer"

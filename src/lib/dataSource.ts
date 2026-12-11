@@ -203,4 +203,8 @@ export class ApiDataSource implements DataSource {
  * Active source. Phase 0 → mock. Phase 1 flips this to `ApiDataSource`
  * after the backend ships; no screen changes required.
  */
-export const activeDataSource: DataSource = new MockDataSource();
+// Demo data is opt-in and never enabled in production builds.
+export const activeDataSource: DataSource =
+  import.meta.env.DEV && import.meta.env.VITE_DEMO_MODE === 'true'
+    ? new MockDataSource()
+    : new ApiDataSource();

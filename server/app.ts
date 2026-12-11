@@ -35,6 +35,8 @@ import {
   RealGoogleOAuthProvider,
 } from './googleOAuth';
 import { InMemoryRateLimiter } from './rateLimit';
+import { GmailService } from './gmailService';
+import { registerMailRoutes } from './mailRoutes';
 import {
   clearSessionCookies,
   CSRF_COOKIE_NAME,
@@ -69,6 +71,7 @@ export interface CreateAppOptions {
   db: DatabaseInstance;
   oauthProvider?: GoogleOAuthProvider;
   rateLimits?: RateLimitConfig;
+  gmailFetch?: typeof fetch;
 }
 
 const AccountIdParamSchema = z.object({
@@ -176,6 +179,50 @@ export async function buildServerApp(
   // Per-account in-flight refresh map to prevent concurrent token refresh races
   const inFlightRefreshes = new Map<string, Promise<PublicAccount>>();
 
+  const refreshAccountCredentials = (accountId: string): Promise<PublicAccount> => {
+    let refreshPromise = inFlightRefreshes.get(accountId);
+    if (!refreshPromise) {
+      refreshPromise = (async (): Promise<PublicAccount> => {
+        const latestRow = getAccountById(db, accountId);
+        if (!latestRow) {
+          throw new Error('account_not_found');
+        }
+
+        let refreshToken: string;
+        try {
+          const tokens = decryptAccountTokens(latestRow, config.encryptionKey);
+          refreshToken = tokens.refreshToken;
+        } catch {
+          markAccountSessionExpired(
+            db,
+            latestRow.id,
+            'Stored credentials could not be decrypted'
+          );
+          throw new OAuthProviderError(
+            'invalid_grant',
+            'Stored credentials could not be decrypted.',
+            true
+          );
+        }
+
+        const refreshed = await oauthProvider.refreshAccessToken(refreshToken);
+        return updateAccountCredentials(db, config.encryptionKey, {
+          accountId: latestRow.id,
+          accessToken: refreshed.accessToken,
+          refreshToken: refreshed.refreshToken,
+          expiresInSeconds: refreshed.expiresIn,
+          scopes: refreshed.scope,
+        });
+      })().finally(() => {
+        inFlightRefreshes.delete(accountId);
+      });
+
+      inFlightRefreshes.set(accountId, refreshPromise);
+    }
+
+    return refreshPromise;
+  };
+
   const isSecureCookie =
     config.isProduction || config.appUrl.startsWith('https://');
 
@@ -261,6 +308,27 @@ export async function buildServerApp(
     }
     return true;
   };
+
+  const gmail = new GmailService(async (accountId) => {
+    let account = getAccountById(db, accountId);
+    if (!account || account.status !== 'connected') throw new Error('Account unavailable');
+    if (new Date(account.token_expires_at).getTime() <= Date.now() + 60_000) {
+      try { await refreshAccountCredentials(accountId); }
+      catch (err) {
+        if (err instanceof OAuthProviderError && err.isInvalidGrant) markAccountSessionExpired(db, accountId);
+        throw err;
+      }
+      account = getAccountById(db, accountId);
+      if (!account) throw new Error('Account unavailable');
+    }
+    return decryptAccountTokens(account, config.encryptionKey).accessToken;
+  }, options.gmailFetch);
+  registerMailRoutes(app, db, gmail, (request, reply, mutation) => {
+    const session = request.authSession;
+    if (!session) { sendError(reply, 401, 'unauthenticated', 'Authentication required.'); return false; }
+    if (session.isLocked) { sendError(reply, 423, 'session_locked', 'Application session is locked.'); return false; }
+    return !mutation || requireCsrf(request, reply, session);
+  });
 
   // -------------------------------------------------------------------------
   // Health check
@@ -1091,46 +1159,7 @@ export async function buildServerApp(
       return sendError(reply, 404, 'account_not_found', 'Account not found.');
     }
 
-    // Coalesce concurrent refresh requests for the same account
-    let refreshPromise = inFlightRefreshes.get(accountId);
-    if (!refreshPromise) {
-      refreshPromise = (async (): Promise<PublicAccount> => {
-        const latestRow = getAccountById(db, accountId);
-        if (!latestRow) {
-          throw new Error('account_not_found');
-        }
-
-        let refreshToken: string;
-        try {
-          const tokens = decryptAccountTokens(latestRow, config.encryptionKey);
-          refreshToken = tokens.refreshToken;
-        } catch {
-          markAccountSessionExpired(
-            db,
-            latestRow.id,
-            'Stored credentials could not be decrypted'
-          );
-          throw new OAuthProviderError(
-            'invalid_grant',
-            'Stored credentials could not be decrypted.',
-            true
-          );
-        }
-
-        const refreshed = await oauthProvider.refreshAccessToken(refreshToken);
-        return updateAccountCredentials(db, config.encryptionKey, {
-          accountId: latestRow.id,
-          accessToken: refreshed.accessToken,
-          refreshToken: refreshed.refreshToken,
-          expiresInSeconds: refreshed.expiresIn,
-          scopes: refreshed.scope,
-        });
-      })().finally(() => {
-        inFlightRefreshes.delete(accountId);
-      });
-
-      inFlightRefreshes.set(accountId, refreshPromise);
-    }
+    const refreshPromise = refreshAccountCredentials(accountId);
 
     try {
       const updated = await refreshPromise;

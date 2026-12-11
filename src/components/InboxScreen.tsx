@@ -36,6 +36,7 @@ interface InboxScreenProps {
   emails: EmailMessage[];
   settings: AppSettings;
   inboxCondition: InboxCondition;
+  inboxError?: string | null;
   displayMode: InboxDisplayMode;
   onChangeDisplayMode: (mode: InboxDisplayMode) => void;
   selectedAccountId: string;
@@ -46,6 +47,9 @@ interface InboxScreenProps {
   onClearSearch: () => void;
   isRefreshing: boolean;
   onRefresh: () => void;
+  onLoadMore: () => void;
+  canLoadMore: boolean;
+  loadingMore: boolean;
   onSetInboxCondition: (condition: InboxCondition) => void;
   onSelectEmail: (id: string) => void;
   onMarkAllRead: (accountId?: string) => void;
@@ -64,6 +68,7 @@ export function InboxScreen({
   emails,
   settings,
   inboxCondition,
+  inboxError,
   displayMode,
   onChangeDisplayMode,
   selectedAccountId,
@@ -74,6 +79,9 @@ export function InboxScreen({
   onClearSearch,
   isRefreshing,
   onRefresh,
+  onLoadMore,
+  canLoadMore,
+  loadingMore,
   onSetInboxCondition,
   onSelectEmail,
   onMarkAllRead,
@@ -204,9 +212,10 @@ export function InboxScreen({
 
   const handleOpenEmail = (id: string) => {
     setSelectedId(id);
-    onSelectEmail(id);
     onSetMobileReadingOpen(true);
   };
+
+  useEffect(() => { if (selectedId) onSelectEmail(selectedId); }, [selectedId, onSelectEmail]);
 
   const copyText = (value: string, toastMessage: string) => {
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -520,7 +529,7 @@ export function InboxScreen({
               <div className="flex items-center gap-2 min-w-0">
                 <AppIcon icon={CloudOff} size="nav" className="text-error shrink-0" />
                 <span className="font-body text-body-sm text-on-surface truncate">
-                  Could not reach Gmail API for alex.dev.alerts@gmail.com.
+                  {inboxError ?? 'Could not synchronize one or more Gmail accounts.'}
                 </span>
               </div>
               <button
@@ -545,7 +554,7 @@ export function InboxScreen({
               <div className="flex items-center gap-2 min-w-0">
                 <AppIcon icon={Clock} size="nav" className="text-warning shrink-0" />
                 <span className="font-body text-body-sm text-on-surface truncate">
-                  OAuth token expired for Personal account.
+                  A Gmail account needs to be reconnected.
                 </span>
               </div>
               <button
@@ -668,6 +677,7 @@ export function InboxScreen({
                     ? `No messages matched "${searchQuery.trim()}" in this view.`
                     : 'No messages match the current account or filter selection.'}
               </p>
+              {canLoadMore && <button type="button" disabled={loadingMore} onClick={onLoadMore} className="dvm-btn min-h-[40px] px-gutter-lg py-gutter-sm rounded-md bg-surface-container text-on-surface cursor-pointer">{loadingMore ? 'Loading…' : 'Load more messages'}</button>}
               {inboxCondition !== 'empty' &&
               (trimmedQuery ||
                 displayMode !== 'all-accounts' ||
@@ -880,6 +890,7 @@ export function InboxScreen({
                   </li>
                 );
               })}
+              {canLoadMore && <li className="p-4"><button type="button" disabled={loadingMore} onClick={onLoadMore} className="px-4 py-2 rounded-md bg-surface-container text-primary">{loadingMore ? 'Loading…' : 'Load more messages'}</button></li>}
             </motion.ul>
           )}
         </AnimatePresence>

@@ -36,6 +36,7 @@ export interface ApiAttachmentMeta {
   name: string;
   size: string; // display string, e.g. "284 KB" (matches EmailMessage)
   attachmentId?: string; // Gmail attachment id (Phase 2+ preview)
+  contentType?: string;
 }
 
 /** List-view message metadata (no body). */
@@ -59,6 +60,7 @@ export interface ApiMessageSummary {
 
 /** Full message detail (body fetched lazily on open). */
 export interface ApiMessageDetail extends ApiMessageSummary {
+  bodyHtml?: string | null;
   bodyText: string | null; // plain-text body (nullable until fetched)
   attachments: ApiAttachmentMeta[];
 }
@@ -80,7 +82,8 @@ export interface ListMessagesResponse {
 
 export interface SyncResponse {
   syncedAt: string; // ISO-8601
-  counts: { accounts: number; messages: number; unread: number };
+  counts?: { accounts: number; messages: number; unread: number };
+  results?: Array<{accountId: string; ok: boolean; count?: number; error?: string}>;
 }
 
 export interface MeResponse {
