@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import {
   ArrowRight,
   Lock,
+  LogOut,
   Menu,
   PanelLeftClose,
   RefreshCw,
@@ -33,6 +34,7 @@ interface TopBarProps {
   onNavigate: (route: AppRoute) => void;
   onSelectAccountInbox: (accountId: string) => void;
   onLock: () => void;
+  onLogout?: () => void;
 }
 
 export function TopBar({
@@ -51,6 +53,7 @@ export function TopBar({
   onNavigate,
   onSelectAccountInbox,
   onLock,
+  onLogout,
 }: TopBarProps) {
   const searchInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -97,6 +100,16 @@ export function TopBar({
       icon: Lock,
       onSelect: onLock,
     },
+    ...(onLogout
+      ? [
+          {
+            id: 'logout-app',
+            label: 'Sign out',
+            icon: LogOut,
+            onSelect: onLogout,
+          } satisfies DropdownMenuEntry,
+        ]
+      : []),
   ];
 
   return (

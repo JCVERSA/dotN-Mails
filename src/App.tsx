@@ -25,6 +25,9 @@ import {
   getLogoVariant,
   isLogoVariantId,
 } from './data/logoVariants';
+import * as api from './lib/api';
+import { ApiError } from './lib/api';
+import { mapApiAccountToAccount } from './lib/mappers';
 import { getPageVariants } from './motion/tokens';
 import { useEffectiveMotion } from './motion/useMotionPreference';
 import {
@@ -108,8 +111,14 @@ export default function App() {
   const [mobileReadingOpen, setMobileReadingOpen] = useState(false);
   const [toast, setToast] = useState<ToastPayload | null>(null);
   const [lockReason, setLockReason] = useState<string | null>(null);
+  const [loginAuthError, setLoginAuthError] = useState<string | null>(null);
+  const [autoCompleteOAuth, setAutoCompleteOAuth] = useState(false);
+  const [backendAuthenticated, setBackendAuthenticated] = useState(false);
+  const [isSessionLocked, setIsSessionLocked] = useState(false);
+  const [oauthConfigured, setOauthConfigured] = useState(false);
   const [enteredFromLoading, setEnteredFromLoading] = useState(false);
   const toastTimerRef = useRef<number | null>(null);
+  const renameTimerRef = useRef<Record<string, number>>({});
   const prevDefaultInboxModeRef = useRef(settings.defaultInboxMode);
 
   // Keep selectedAccountId valid if accounts change
@@ -232,14 +241,180 @@ export default function App() {
     setToast(null);
   }, []);
 
-  const handleLock = useCallback((reason?: string) => {
+  // Inspect backend session and OAuth callback query parameters on mount
+  useEffect(() => {
+    let cancelled = false;
+    const params = new URLSearchParams(window.location.search);
+    const authResult = params.get('auth');
+    const authError = params.get('auth_error');
+
+    if (authResult || authError) {
+      const cleanUrl = window.location.pathname + window.location.hash;
+      window.history.replaceState(null, '', cleanUrl);
+    }
+
+    const formatOAuthError = (code: string): string => {
+      switch (code) {
+        case 'unlock_unrecognized_account':
+          return 'Unlock failed: please sign in with an already-connected Gmail account.';
+        case 'reconnect_email_mismatch':
+          return 'Reconnect failed: Google account did not match the selected inbox.';
+        case 'invalid_oauth_state':
+          return 'Security check failed (invalid or expired OAuth state). Please try again.';
+        case 'oauth_access_denied':
+          return 'Google sign-in was cancelled.';
+        default:
+          return 'Google authentication could not be completed. Please try again.';
+      }
+    };
+
+    api
+      .getMe()
+      .then((me) => {
+        if (cancelled) return;
+        setOauthConfigured(Boolean(me.oauthConfigured));
+
+        if (me.authenticated && me.locked) {
+          setBackendAuthenticated(true);
+          setIsSessionLocked(true);
+          setLockReason(me.lockReason ?? 'Session locked');
+          if (authError) {
+            setLoginAuthError(formatOAuthError(authError));
+          }
+          try {
+            sessionStorage.removeItem('dotv_unlocked');
+          } catch {
+            // ignore
+          }
+          setRoute('login');
+          return;
+        }
+
+        if (me.authenticated && !me.locked) {
+          setBackendAuthenticated(true);
+          setIsSessionLocked(false);
+          const mappedAccounts = me.accounts.map(mapApiAccountToAccount);
+          setAccounts(mappedAccounts);
+
+          // Keep Phase 1 mock inbox messages aligned with connected account IDs
+          if (mappedAccounts.length > 0) {
+            const firstId = mappedAccounts[0].id;
+            const secondId = (mappedAccounts[1] ?? mappedAccounts[0]).id;
+            const thirdId = (mappedAccounts[2] ?? mappedAccounts[0]).id;
+            setEmails((prev) =>
+              prev.map((m) => {
+                if (mappedAccounts.some((a) => a.id === m.accountId)) return m;
+                if (m.accountId === 'a2') return { ...m, accountId: secondId };
+                if (m.accountId === 'a3') return { ...m, accountId: thirdId };
+                return { ...m, accountId: firstId };
+              })
+            );
+          }
+
+          if (authResult === 'authenticated' || authResult === 'unlocked') {
+            setLockReason(null);
+            setLoginAuthError(null);
+            setAutoCompleteOAuth(true);
+            setRoute('login');
+          } else if (authResult === 'account_connected') {
+            try {
+              sessionStorage.setItem('dotv_unlocked', 'true');
+            } catch {
+              // ignore
+            }
+            setRoute('accounts');
+            showToast('Gmail account connected', 'success');
+          } else if (authResult === 'account_reconnected') {
+            try {
+              sessionStorage.setItem('dotv_unlocked', 'true');
+            } catch {
+              // ignore
+            }
+            setRoute('accounts');
+            showToast('Gmail account reconnected', 'success');
+          } else {
+            try {
+              sessionStorage.setItem('dotv_unlocked', 'true');
+            } catch {
+              // ignore
+            }
+            if (window.location.hash !== '#icons') {
+              setRoute('inbox');
+            }
+            if (authError) {
+              showToast(formatOAuthError(authError), 'error');
+            }
+          }
+          return;
+        }
+
+        // Unauthenticated on backend
+        setBackendAuthenticated(false);
+        setIsSessionLocked(false);
+        if (authError) {
+          setLoginAuthError(formatOAuthError(authError));
+          setRoute('login');
+        } else if (me.oauthConfigured) {
+          try {
+            sessionStorage.removeItem('dotv_unlocked');
+          } catch {
+            // ignore
+          }
+          if (window.location.hash !== '#icons') {
+            setRoute('login');
+          }
+        }
+      })
+      .catch(() => {
+        // Backend unreachable (standalone preview): preserve local mock behavior
+        if (authError) {
+          setLoginAuthError(formatOAuthError(authError));
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [showToast]);
+
+  const handleLock = useCallback(
+    (reason?: string) => {
+      try {
+        sessionStorage.removeItem('dotv_unlocked');
+      } catch {
+        // ignore
+      }
+      if (backendAuthenticated) {
+        setIsSessionLocked(true);
+        void api.lockSession(reason).catch(() => {
+          // ignore network errors during lock
+        });
+      }
+      setAutoCompleteOAuth(false);
+      setEnteredFromLoading(false);
+      setLockReason(reason ?? 'Session locked');
+      setMobileReadingOpen(false);
+      setMobileDrawerOpen(false);
+      setRoute('login');
+    },
+    [backendAuthenticated]
+  );
+
+  const handleLogout = useCallback(() => {
     try {
       sessionStorage.removeItem('dotv_unlocked');
     } catch {
       // ignore
     }
+    void api.logout().catch(() => {
+      // ignore
+    });
+    setBackendAuthenticated(false);
+    setIsSessionLocked(false);
+    setAutoCompleteOAuth(false);
     setEnteredFromLoading(false);
-    setLockReason(reason ?? null);
+    setLockReason(null);
+    setLoginAuthError(null);
     setMobileReadingOpen(false);
     setMobileDrawerOpen(false);
     setRoute('login');
@@ -328,28 +503,60 @@ export default function App() {
     [showToast]
   );
 
-  const handleRenameAccount = useCallback((id: string, name: string) => {
-    setAccounts((prev) =>
-      prev.map((acc) =>
-        acc.id === id
-          ? {
-              ...acc,
-              name,
-              initial: (name.trim().charAt(0) || acc.email.charAt(0)).toUpperCase(),
-            }
-          : acc
-      )
-    );
-  }, []);
+  const handleRenameAccount = useCallback(
+    (id: string, name: string) => {
+      setAccounts((prev) =>
+        prev.map((acc) =>
+          acc.id === id
+            ? {
+                ...acc,
+                name,
+                initial: (name.trim().charAt(0) || acc.email.charAt(0)).toUpperCase(),
+              }
+            : acc
+        )
+      );
 
-  const handleChangeColor = useCallback((id: string, color: AccountColor) => {
-    setAccounts((prev) =>
-      prev.map((acc) => (acc.id === id ? { ...acc, color } : acc))
-    );
-  }, []);
+      if (backendAuthenticated && name.trim().length > 0) {
+        if (renameTimerRef.current[id]) {
+          window.clearTimeout(renameTimerRef.current[id]);
+        }
+        renameTimerRef.current[id] = window.setTimeout(() => {
+          void api
+            .updateAccount(id, { displayName: name.trim() })
+            .catch((err) => {
+              if (err instanceof ApiError && err.status === 423) {
+                handleLock('Session locked');
+              }
+            });
+        }, 300);
+      }
+    },
+    [backendAuthenticated, handleLock]
+  );
+
+  const handleChangeColor = useCallback(
+    (id: string, color: AccountColor) => {
+      setAccounts((prev) =>
+        prev.map((acc) => (acc.id === id ? { ...acc, color } : acc))
+      );
+      if (backendAuthenticated) {
+        void api.updateAccount(id, { color }).catch((err) => {
+          if (err instanceof ApiError && err.status === 423) {
+            handleLock('Session locked');
+          }
+        });
+      }
+    },
+    [backendAuthenticated, handleLock]
+  );
 
   const handleReconnectAccount = useCallback(
     (id: string) => {
+      if (backendAuthenticated && oauthConfigured) {
+        window.location.assign(api.reconnectUrl(id));
+        return;
+      }
       setAccounts((prev) =>
         prev.map((acc) =>
           acc.id === id ? { ...acc, error: false, status: 'Connected' } : acc
@@ -357,12 +564,48 @@ export default function App() {
       );
       showToast('Gmail account reconnected', 'success');
     },
-    [showToast]
+    [backendAuthenticated, oauthConfigured, showToast]
   );
 
   const handleRefreshAccount = useCallback(
     (id: string) => {
       const target = accounts.find((acc) => acc.id === id);
+      if (backendAuthenticated) {
+        void api
+          .refreshAccount(id)
+          .then((updated) => {
+            const mapped = mapApiAccountToAccount(updated);
+            setAccounts((prev) =>
+              prev.map((acc) => (acc.id === id ? mapped : acc))
+            );
+            showToast(`Refreshed ${mapped.email}`, 'info');
+          })
+          .catch((err: unknown) => {
+            if (err instanceof ApiError) {
+              if (err.status === 423) {
+                handleLock('Session locked');
+                return;
+              }
+              if (err.code === 'account_session_expired') {
+                setAccounts((prev) =>
+                  prev.map((acc) =>
+                    acc.id === id
+                      ? { ...acc, error: true, status: 'Session expired' }
+                      : acc
+                  )
+                );
+                showToast(
+                  'Google authorization expired — please reconnect',
+                  'error'
+                );
+                return;
+              }
+            }
+            showToast('Could not refresh account', 'error');
+          });
+        return;
+      }
+
       setAccounts((prev) =>
         prev.map((acc) =>
           acc.id === id ? { ...acc, error: false, status: 'Connected' } : acc
@@ -373,19 +616,44 @@ export default function App() {
         'info'
       );
     },
-    [accounts, showToast]
+    [accounts, backendAuthenticated, handleLock, showToast]
   );
 
   const handleRemoveAccount = useCallback(
     (id: string) => {
+      if (backendAuthenticated) {
+        void api
+          .deleteAccount(id)
+          .then(() => {
+            setAccounts((prev) => prev.filter((acc) => acc.id !== id));
+            showToast('Account removed', 'info');
+          })
+          .catch((err: unknown) => {
+            if (err instanceof ApiError && err.status === 423) {
+              handleLock('Session locked');
+              return;
+            }
+            showToast('Could not remove account', 'error');
+          });
+        return;
+      }
       setAccounts((prev) => prev.filter((acc) => acc.id !== id));
       showToast('Account removed', 'info');
     },
-    [showToast]
+    [backendAuthenticated, handleLock, showToast]
   );
 
   const handleAddAccount = useCallback(
     (email: string, name: string) => {
+      if (backendAuthenticated && oauthConfigured) {
+        window.location.assign(
+          api.connectAccountStartUrl({
+            label: name,
+            loginHint: email,
+          })
+        );
+        return;
+      }
       const id = `a${Date.now()}`;
       const newAcc: Account = {
         id,
@@ -401,18 +669,33 @@ export default function App() {
       setAccounts((prev) => [...prev, newAcc]);
       showToast(`Connected ${email}`, 'success');
     },
-    [showToast]
+    [backendAuthenticated, oauthConfigured, showToast]
   );
 
-  const handleToggleAccountNotification = useCallback((accountId: string) => {
-    setAccounts((prev) =>
-      prev.map((acc) =>
-        acc.id === accountId
-          ? { ...acc, notificationsEnabled: !acc.notificationsEnabled }
-          : acc
-      )
-    );
-  }, []);
+  const handleToggleAccountNotification = useCallback(
+    (accountId: string) => {
+      let nextEnabled = true;
+      setAccounts((prev) =>
+        prev.map((acc) => {
+          if (acc.id === accountId) {
+            nextEnabled = !acc.notificationsEnabled;
+            return { ...acc, notificationsEnabled: nextEnabled };
+          }
+          return acc;
+        })
+      );
+      if (backendAuthenticated) {
+        void api
+          .updateAccount(accountId, { notificationsEnabled: nextEnabled })
+          .catch((err) => {
+            if (err instanceof ApiError && err.status === 423) {
+              handleLock('Session locked');
+            }
+          });
+      }
+    },
+    [backendAuthenticated, handleLock]
+  );
 
   const handleUpdateSettings = useCallback((partial: Partial<AppSettings>) => {
     setSettings((prev) => ({ ...prev, ...partial }));
@@ -573,9 +856,28 @@ export default function App() {
           <>
             <LoginScreen
               lockReason={lockReason}
+              initialAuthError={loginAuthError}
+              autoCompleteOAuth={autoCompleteOAuth}
               motionMode={effectiveMotion}
-              onContinueWithGoogle={() => {
+              onStartOAuthRedirect={() => {
+                if (!oauthConfigured) return false;
+                if (isSessionLocked) {
+                  window.location.assign(api.unlockStartUrl());
+                } else {
+                  window.location.assign(api.authStartUrl());
+                }
+                return true;
+              }}
+              onConfirmOAuthSession={() => {
+                if (oauthConfigured && !backendAuthenticated) {
+                  return false;
+                }
+                return true;
+              }}
+              onEnterPortal={() => {
+                setAutoCompleteOAuth(false);
                 setLockReason(null);
+                setLoginAuthError(null);
                 setRoute('loading');
               }}
             />
@@ -632,6 +934,7 @@ export default function App() {
               onNavigate={handleNavigate}
               onSelectAccountInbox={handleOpenAccountInbox}
               onLock={() => handleLock()}
+              onLogout={handleLogout}
             />
 
             <div className="flex-1 flex min-h-0 md:overflow-hidden">

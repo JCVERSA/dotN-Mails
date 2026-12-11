@@ -15,6 +15,9 @@ type AuthPhase = 'idle' | 'connecting' | 'success';
 interface LoginScreenProps {
   onConfirmOAuthSession: () => boolean;
   onEnterPortal: () => void;
+  onStartOAuthRedirect?: () => boolean;
+  autoCompleteOAuth?: boolean;
+  initialAuthError?: string | null;
   isPortalExiting?: boolean;
   lockReason?: string | null;
   motionMode?: EffectiveMotionMode;
@@ -23,6 +26,9 @@ interface LoginScreenProps {
 export function LoginScreen({
   onConfirmOAuthSession,
   onEnterPortal,
+  onStartOAuthRedirect,
+  autoCompleteOAuth = false,
+  initialAuthError = null,
   isPortalExiting = false,
   lockReason,
   motionMode = 'full',
@@ -30,11 +36,15 @@ export function LoginScreen({
   const [buttonClicked, setButtonClicked] = useState(false);
   const [authPhase, setAuthPhase] = useState<AuthPhase>('idle');
   const [connectStage, setConnectStage] = useState('Connecting to Google...');
-  const [authError, setAuthError] = useState<string | null>(null);
+  const [authError, setAuthError] = useState<string | null>(initialAuthError);
   const stageTimersRef = useRef<number[]>([]);
   const portalLaunchedRef = useRef(false);
   const activeVariantId = useLogoVariant();
   const activeLogo = getLogoVariant(activeVariantId);
+
+  useEffect(() => {
+    setAuthError(initialAuthError);
+  }, [initialAuthError]);
 
   useEffect(() => {
     return () => {
@@ -59,6 +69,9 @@ export function LoginScreen({
 
     const t1 = window.setTimeout(() => {
       setConnectStage('Authenticating...');
+      if (!autoCompleteOAuth && onStartOAuthRedirect?.()) {
+        clearTimers();
+      }
     }, motionMode === 'off' ? 180 : 480);
 
     const t2 = window.setTimeout(() => {
@@ -85,6 +98,13 @@ export function LoginScreen({
 
     stageTimersRef.current = [t0, t1, t2];
   };
+
+  useEffect(() => {
+    if (autoCompleteOAuth && !buttonClicked && authPhase === 'idle') {
+      handleConnect();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoCompleteOAuth]);
 
   const cardTransition = getMotionTransition(motionMode, 'page');
   const authVariants = getPanelContentVariants(motionMode);
